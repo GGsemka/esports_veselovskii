@@ -38,7 +38,7 @@
     </section>
     {% endif %}
   {% endif %}
-  <section id="tournaments" aria-labelledby="catalog-title">
+  <section id="tournaments"{% if not archived %} class="catalog-active"{% endif %} aria-labelledby="catalog-title">
     <div class="catalog-heading">
       <h1 id="catalog-title">{{ 'История турниров' if archived else 'Турниры' }}</h1>
       {% if total is defined %}<span class="catalog-count" role="status" aria-label="Найдено турниров">{{ total }}</span>{% endif %}
@@ -71,24 +71,18 @@
           {{ tournament_art(t, lazy=true) }}
         </a>
         <div class="tournament-body">
-          <div class="game-label">{{ t.game_name }}</div>
           <h3><a class="tournament-link" href="/tournaments/{{ t.id }}">{{ t.title }}</a></h3>
-          <p class="tournament-dates">
-            {% if archived and t.completed_at %}
-              {{ date(t.completed_at) }}
-            {% elif t.start_date.strftime is defined and t.end_date.strftime is defined and
-                  t.start_date.year == t.end_date.year and t.start_date.month == t.end_date.month %}
-              {% set months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-                               'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'] %}
-              {{ t.start_date.day }}–{{ t.end_date.day }} {{ months[t.start_date.month - 1] }} {{ t.start_date.year }}
-            {% else %}
-              {{ date(t.start_date) }}{% if t.end_date %} – {{ date(t.end_date) }}{% endif %}
-            {% endif %}
-          </p>
-          <div class="tournament-card-footer">
+          <div class="tournament-meta">
+            <span class="game-label">{{ t.game_name }}</span>
             {{ status(t.status) }}
-            <span class="tournament-more" aria-hidden="true">Подробнее</span>
           </div>
+          <div class="tournament-schedule">
+            <p class="tournament-dates"><span>{{ date(t.start_date) }}</span>{% if t.end_date %} <span>– {{ date(t.end_date) }}</span>{% endif %}</p>
+            {% if archived and t.completed_at %}
+              <p class="tournament-completed">Дата завершения {{ date(t.completed_at) }}</p>
+            {% endif %}
+          </div>
+          <span class="tournament-more" aria-hidden="true">Подробнее <span class="tournament-more-chevron">&gt;</span></span>
         </div>
       </article>
       {% endfor %}
