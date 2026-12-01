@@ -1,9 +1,12 @@
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 
+{% macro brand_link() %}
+<a class="brand" href="{{ url_for('public.index') }}" aria-label="Арена — главная">АРЕН<span class="brand-accent">А</span></a>
+{% endmacro %}
+
 {% macro icon(name) %}
 <svg class="icon-{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-{% if name == 'brand' %}<path d="M3.3 18.2 10.5 5.8h3l7.2 12.4M6.6 13.6h10.8M10 18.2l2-3.5 2 3.5" stroke-width="2.2"/>
-{% elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{% if name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
 {% elif name == 'events' %}<path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 2h8"/>
 {% elif name == 'history' %}<path d="M4 10a8 8 0 1 1 1 7m-1-7V5m0 5h5m3-3v5l3 2"/>
 {% elif name == 'matches' %}<path d="M4 5h6v4H4zm0 10h6v4H4zm12-5h4v4h-4zm-6-3h2v10h-2m2-5h4"/>

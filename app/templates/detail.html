@@ -22,14 +22,14 @@
     <div class="cluster">
       {% if t.status == 'draft' %}
         <a class="button button-secondary" href="/tournaments/{{ t.id }}/edit">Редактировать</a>
-        {{ post_button(url_for('organizer.delete', tournament_id=t.id), 'Удалить черновик', 'button-secondary', 'Удалить этот черновик?') }}
+        {{ post_button(url_for('organizer.delete', tournament_id=t.id), 'Удалить черновик', 'button-danger', 'Удалить этот черновик?') }}
         {% if t.banner %}{{ post_button('/tournaments/' ~ t.id ~ '/publish', 'Опубликовать') }}
         {% else %}<span class="muted quiet">Загрузите баннер для публикации.</span>{% endif %}
       {% endif %}
       {% if t.status in ['published', 'in_progress'] %}<a class="button button-secondary" href="/tournaments/{{ t.id }}/registrations">Заявки</a>{% endif %}
       <a class="button button-secondary" href="/tournaments/{{ t.id }}/chats">Чаты</a>
       {% if t.status in ['draft', 'published', 'in_progress'] %}
-        {{ post_button(url_for('organizer.cancel', tournament_id=t.id), 'Отменить турнир', 'button-secondary', 'Отменить этот турнир?') }}
+        {{ post_button(url_for('organizer.cancel', tournament_id=t.id), 'Отменить турнир', 'button-danger', 'Отменить этот турнир?') }}
       {% endif %}
       {% if t.status == 'published' and not has_registrations %}{{ post_button('/tournaments/' ~ t.id ~ '/unpublish', 'Отменить публикацию', 'button-secondary') }}{% endif %}
       {% if t.status in ['draft', 'published'] and t.approved_count|default(0) >= 2 %}
@@ -61,13 +61,13 @@
           <div>{{ status(registration.status) }}</div>
           {% if registration.rejection_reason %}<p class="quiet muted">{{ registration.rejection_reason }}</p>{% endif %}
           {% if registration.can_withdraw and t.status == 'published' %}
-            {{ post_button('/registrations/' ~ registration.id ~ '/withdraw', 'Отозвать заявку', 'button-secondary') }}
+            {{ post_button('/registrations/' ~ registration.id ~ '/withdraw', 'Отозвать заявку', 'button-danger') }}
           {% endif %}
         {% endif %}
         <div class="cluster">
           {% if can_apply %}{{ post_button('/tournaments/' ~ t.id ~ '/apply', 'Подать заявку') }}{% endif %}
           {% if thread_id %}<a class="button button-secondary" href="/chats/{{ thread_id }}">Чат с организатором</a>{% endif %}
-          {% if not g.user and t.status == 'published' and not full %}<a class="button button-secondary" href="/login">Войти для участия</a>{% endif %}
+          {% if not g.user and t.status == 'published' and not full %}<a class="button" href="/login">Войти для участия</a>{% endif %}
         </div>
       </div>
       {% elif t.status == 'published' and g.user and g.user.role == 'player' %}
@@ -98,7 +98,7 @@
               <div class="match-side{% if m.registration2_id and m.winner_registration_id == m.registration2_id %} winner{% endif %}"><span>{{ m.name2 or ('Без соперника' if m.status == 'walkover' else 'Ожидается') }}</span><strong class="mono">{{ m.score2 if m.score2 is not none else '—' }}</strong></div>
               <div class="match-meta"><time>{{ match_date(m.scheduled_at or planned_date) }}</time></div>
               {% if is_owner and t.status == 'in_progress' and m.status == 'scheduled' and m.registration1_id and m.registration2_id %}
-              <details class="match-editor"><summary>Внести результат</summary>
+              <details class="match-editor"><summary class="button button-secondary">Внести результат</summary>
                 <form class="fields" action="{{ url_for('competition.result', match_id=m.id) }}" method="post" {% if t.format == 'single_elimination' %}data-no-tie{% endif %}>
                   {{ csrf() }}
                   <div class="score-inputs">
@@ -107,7 +107,7 @@
                   </div>
                   <button class="button" type="submit">Сохранить счёт</button>
                 </form>
-                <details class="result-switch"><summary>Техническая победа</summary>
+                <details class="result-switch"><summary class="button button-secondary">Техническая победа</summary>
                   <form class="fields" action="{{ url_for('competition.result', match_id=m.id) }}" method="post">
                     {{ csrf() }}<input type="hidden" name="mode" value="walkover">
                     <label class="field"><span>Победитель</span><select name="winner_registration_id" required><option value="">Выберите победителя</option><option value="{{ m.registration1_id }}">{{ m.name1 }}</option><option value="{{ m.registration2_id }}">{{ m.name2 }}</option></select></label>

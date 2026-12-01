@@ -14,7 +14,7 @@
       {% if item.rejection_reason %}<p>{{ item.rejection_reason }}</p>{% endif %}
       {% if item.status == 'pending' and tournament.status == 'published' %}
       {{ post_button('/registrations/' ~ item.id ~ '/approve', 'Одобрить') }}
-      <details class="result-switch"><summary class="danger">Отклонить заявку</summary>
+      <details class="result-switch"><summary class="button button-danger">Отклонить заявку</summary>
         <form class="fields" method="post" action="/registrations/{{ item.id }}/reject">
           {{ csrf() }}
           <label class="field"><span>Причина отказа</span><textarea name="rejection_reason" minlength="5" maxlength="255" required rows="3"></textarea></label>
