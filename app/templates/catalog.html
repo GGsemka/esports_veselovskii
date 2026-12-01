@@ -6,29 +6,32 @@
 <div class="wrap page">
   {% if not archived %}
     {% set features = [
-      ('cs2', ['counter-strike 2', 'cs2'], 'Counter-Strike 2', 'Соберите пятёрку и найдите турнир для своей команды.'),
-      ('valorant', ['valorant'], 'VALORANT', 'Командные турниры для тех, кто играет на тактике.'),
-      ('dota', ['dota 2'], 'Dota 2', 'Выберите турнир и сыграйте своим составом.')
+      ('cs2', ['counter-strike 2', 'cs2'], 'Counter-Strike 2', 'Погрузитесь в CS2: турниры для вашей команды', 'Соберите пятёрку и найдите турнир для своей команды.'),
+      ('valorant', ['valorant'], 'VALORANT', 'Сыграйте в VALORANT со своей командой', 'Выберите командный турнир и проверьте свою тактику в матчах.')
     ] %}
     {% set featured = namespace(items=[]) %}
-    {% for slug, aliases, title, blurb in features %}
+    {% for slug, aliases, title, heading, blurb in features %}
       {% for discipline in games if discipline.name|lower in aliases %}
-        {% set featured.items = featured.items + [(discipline, slug, title, blurb)] %}
+        {% set featured.items = featured.items + [(discipline, slug, title, heading, blurb)] %}
       {% endfor %}
     {% endfor %}
     {% if featured.items %}
     <section class="game-showcase" aria-label="Подборки по играм">
-      {% for discipline, slug, title, blurb in featured.items %}
+      {% for discipline, slug, title, heading, blurb in featured.items %}
       <article class="game-feature game-feature-{{ slug }}">
         <div class="game-poster"
              data-preview-video="{{ url_for('static', filename='art/feature-' ~ slug ~ '.mp4') }}"
              {% if slug == 'valorant' %}data-preview-fallback="{{ url_for('static', filename='art/feature-valorant-avc.mp4') }}"{% endif %}>
-          <img src="{{ url_for('static', filename='art/feature-' ~ slug ~ '.webp') }}" alt="" width="424" height="640">
+          <img src="{{ url_for('static', filename='art/showcase-cs2.webp' if slug == 'cs2' else 'art/feature-' ~ slug ~ '.webp') }}" alt="" width="424" height="640">
         </div>
         <div class="game-feature-copy">
-          <h2>{{ title }}</h2>
-          <p>{{ blurb }}</p>
-          <a class="button button-secondary" href="{{ url_for('public.index', game=discipline.id, _anchor='tournaments') }}" aria-label="Смотреть турниры по {{ discipline.name }}">Смотреть турниры</a>
+          <div class="game-feature-intro">
+            <span class="game-feature-label">{{ title }}</span>
+            <h2>{{ heading }}</h2>
+            <p>{{ blurb }}</p>
+            <a class="button game-feature-action" href="{{ url_for('public.index', game=discipline.id, _anchor='tournaments') }}" aria-label="Смотреть турниры по {{ discipline.name }}">Смотреть турниры</a>
+          </div>
+          <a class="button button-ghost game-feature-history game-feature-action" href="{{ url_for('public.history', game=discipline.id, _anchor='tournaments') }}" aria-label="История турниров по {{ discipline.name }}">История турниров <span aria-hidden="true">›</span></a>
         </div>
       </article>
       {% endfor %}

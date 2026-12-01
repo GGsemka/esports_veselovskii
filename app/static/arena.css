@@ -12,6 +12,7 @@
   --section-line: #242424;
   --header-bg: #060606;
   --header-line: var(--bg);
+  --cover-filter: saturate(.89) brightness(.93);
   --accent: var(--brand-orange);
   --accent-ink: var(--brand-white);
   --brand-accent: var(--accent);
@@ -54,6 +55,7 @@
   --section-line: #bdbdbd;
   --header-bg: var(--page-bg);
   --header-line: var(--section-line);
+  --cover-filter: saturate(.89) brightness(.98);
   --accent: #f25216;
   --accent-ink: #201008;
   --accent-tint: #f1e7df;
@@ -360,23 +362,20 @@ html[data-theme="light"] .tournament-card-footer .badge.published { color: #9c36
 .tournament-card:hover .tournament-more,
 .tournament-card:focus-within .tournament-more { text-decoration: underline; text-underline-offset: 3px; }
 .tournament-more { padding: 5px 8px; margin-inline-end: -8px; border-radius: var(--radius); }
-.tournament-card:focus-within .tournament-more,
-.game-feature:not(.game-feature-cs2):focus-within .button { background: var(--accent); color: var(--accent-ink); }
+.tournament-card:focus-within .tournament-more { background: var(--accent); color: var(--accent-ink); }
 
 @media (hover: hover) and (pointer: fine) {
-  .tournament-card:hover, .game-feature:hover {
+  .tournament-card:hover {
     background: color-mix(in srgb, var(--surface) 86%, white);
     border-color: color-mix(in srgb, var(--line) 72%, white);
   }
-  .tournament-card:hover .tournament-cover img,
-  .game-feature:hover .game-poster img { filter: brightness(1.13) contrast(.87); }
-  .tournament-card:hover .tournament-more,
-  .game-feature:hover .button { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .tournament-card:hover .tournament-cover img { filter: brightness(1.13) contrast(.87); }
+  .tournament-card:hover .tournament-more { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .tournament-card, .game-feature { transition: background-color 260ms ease, border-color 260ms ease; }
-  .tournament-card .tournament-cover img, .game-feature .game-poster img { transition: filter 260ms ease; }
-  .tournament-card .tournament-more, .game-feature .button { transition: background-color 260ms ease, color 260ms ease; }
+  .tournament-card { transition: background-color 260ms ease, border-color 260ms ease; }
+  .tournament-card .tournament-cover img { transition: filter 260ms ease; }
+  .tournament-card .tournament-more { transition: background-color 260ms ease, color 260ms ease; }
 }
 
 .pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 20px; font-family: var(--tech); }
@@ -440,34 +439,96 @@ tbody tr:has(.admin-edit[open]) td { vertical-align: top; }
 
 .game-showcase {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  grid-template-rows: repeat(2, auto);
-  gap: 16px 44px;
-  padding-bottom: 34px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: clamp(34px, 3.54vw, 52px);
   margin-bottom: 26px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--section-line);
 }
-.game-feature { display: grid; border-radius: var(--radius); grid-template-columns: minmax(125px, 37%) minmax(0, 1fr); align-items: center; gap: 20px; }
-.game-feature-cs2 { grid-row: span 2; grid-template-columns: minmax(160px, 47%) minmax(0, 1fr); gap: clamp(20px, 3vw, 42px); }
-.game-poster { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 2 / 3; background: #303030; border-radius: 4px; }
-.game-feature-cs2 .game-poster { align-self: stretch; }
+.game-feature {
+  display: grid;
+  align-self: stretch;
+  inline-size: 100%;
+  grid-template-columns: minmax(0, 34.8%) minmax(0, 1fr);
+  gap: clamp(12px, 1.36vw, 20px);
+  padding: clamp(9px, 1.09vw, 16px);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  aspect-ratio: 663 / 365;
+}
+.game-feature:focus-within {
+  background: var(--surface);
+  border-color: var(--line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .game-feature:hover {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  .game-feature:not(:hover, :focus-within) .game-feature-action {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .game-feature .game-feature-action { transition: opacity 260ms ease, background-color .16s, color .16s, border-color .16s; }
+}
+.game-poster {
+  position: relative;
+  align-self: start;
+  inline-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 424 / 640;
+  background: #303030;
+  border-radius: 8px;
+}
 .game-poster :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+.game-poster :is(img, video) { filter: var(--cover-filter); }
 .game-poster-preview { position: absolute; inset: 0; }
 .game-feature-cs2 .game-poster-preview { transform: scale(1.06); transform-origin: right center; }
-.game-feature-copy { display: grid; justify-items: start; gap: 10px; min-width: 0; }
-.game-feature-copy h2 { font-size: clamp(1.3rem, 2.3vw, 1.65rem); }
-.game-feature-cs2 h2 { font-size: clamp(2rem, 4.1vw, 3.85rem); line-height: .98; }
-.game-feature-copy p { color: var(--muted); max-width: 30ch; line-height: 1.42; }
-.game-feature-copy .button { margin-top: 3px; }
-.game-feature-copy .button-secondary { background: transparent; }
+.game-feature-valorant .game-poster-preview {
+  object-position: center top;
+  transform: scaleY(1.03);
+  transform-origin: center top;
+  background: #000;
+}
+.game-feature-valorant .game-poster:has(.game-poster-preview:not([hidden])) > img { visibility: hidden; }
+.game-feature-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding-block: clamp(4px, calc(7vw - 64px), 39px) clamp(4px, calc(4vw - 39px), 20px);
+}
+.game-feature-intro { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.game-feature-copy h2 {
+  font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+}
+.game-feature-copy p { color: var(--muted); margin-top: 5px; line-height: 1.42; text-wrap: pretty; }
+.game-feature-label {
+  margin-bottom: clamp(3px, .9vw, 13px);
+  padding: 3px 9px;
+  border: 1px solid #a7a7a7;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.game-feature-intro .button { margin-top: 6px; }
+.game-feature-history { margin-block-start: auto; }
+.game-feature-history span { font-size: 1.3em; line-height: 1; }
+:root:not([data-theme="light"]) .game-feature-copy p { color: #5d5d5d; }
+:root:not([data-theme="light"]) .game-feature-label { background: #0f0f0f; border-color: #5d5d5d; }
 .filters :is(input[type="search"], select) { height: 42px; }
 .filters select { appearance: none; padding-right: 29px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 15px center, right 10px center; background-size: 5px 5px; background-repeat: no-repeat; }
 
 @media (max-width: 850px) {
-  .game-showcase { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 16px; }
-  .game-feature { grid-row: auto; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
-  .game-feature-cs2 { grid-template-columns: minmax(118px, 36%) minmax(0, 1fr); }
-  .game-feature + .game-feature { padding-top: 16px; border-top: 1px solid var(--line); }
+  .game-showcase { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 16px; }
+  .game-feature { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); aspect-ratio: auto; }
 }
 @media (max-width: 480px) {
   :root { --site-header-height: 92px; }
@@ -478,7 +539,6 @@ tbody tr:has(.admin-edit[open]) td { vertical-align: top; }
   .header-controls, .header-actions { gap: 4px; }
   .page { padding-top: 22px; }
   .game-showcase { padding-bottom: 22px; margin-bottom: 22px; }
-  .game-feature-copy { gap: 7px; }
   .game-feature-copy p { font-size: .9rem; }
   .filters .filter-search { flex-basis: 100%; }
   .filters .field:not(.filter-search) { flex: 1 1 calc(50% - 5px); }
@@ -494,7 +554,6 @@ tbody tr:has(.admin-edit[open]) td { vertical-align: top; }
   aspect-ratio: 424 / 640;
 }
 .tournament-cover .tournament-poster { object-fit: contain; object-position: center; }
-.game-poster { aspect-ratio: 424 / 640; }
 
 @media (min-width: 1000px) {
   .tournament-card {
