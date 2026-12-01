@@ -9,7 +9,7 @@
     <article class="card">
       <span class="game-label">{{ t.game_name }}</span>
       <h3>{% if t.status == 'cancelled' %}{{ t.title }}{% else %}<a href="/tournaments/{{ t.id }}">{{ t.title }}</a>{% endif %}</h3>
-      <div class="stack quiet"><div class="cluster">Турнир {{ status(t.status) }}</div><div class="cluster">Заявка {{ status(t.registration_status) }}</div></div>
+      <div class="stack quiet"><div class="cluster">Турнир {{ status(t.status, tournament=true) }}</div><div class="cluster">Заявка {{ status(t.registration_status) }}</div></div>
       {% if t.rejection_reason %}<p class="quiet">{{ t.rejection_reason }}</p>{% endif %}
       <div class="card-foot">
         {% if t.status != 'cancelled' %}<a class="text-link quiet" href="/tournaments/{{ t.id }}">Подробнее</a>{% endif %}

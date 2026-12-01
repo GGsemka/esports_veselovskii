@@ -11,7 +11,7 @@
   <section class="panel detail-hero" aria-labelledby="tournament-title">
     <div class="tournament-cover cover-{{ t.game_id|int % 4 }}" aria-hidden="true">{{ tournament_art(t) }}</div>
     <div class="detail-heading">
-      <div class="cluster"><span class="game-label">{{ t.game_name }}</span>{{ status(t.status) }}</div>
+      <div class="cluster"><span class="game-label">{{ t.game_name }}</span>{{ status(t.status, tournament=true) }}</div>
       <h1 id="tournament-title">{{ t.title }}</h1>
       <p class="tournament-dates">{{ date(t.start_date) }} – {{ date(t.end_date) }}</p>
     </div>

@@ -74,7 +74,7 @@
           <h3><a class="tournament-link" href="/tournaments/{{ t.id }}">{{ t.title }}</a></h3>
           <div class="tournament-meta">
             <span class="game-label">{{ t.game_name }}</span>
-            {{ status(t.status) }}
+            {{ status(t.status, tournament=true) }}
           </div>
           <div class="tournament-schedule">
             <p class="tournament-dates"><span>{{ date(t.start_date) }}</span>{% if t.end_date %} <span>– {{ date(t.end_date) }}</span>{% endif %}</p>

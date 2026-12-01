@@ -269,6 +269,33 @@ details[open] > summary.button:not(.icon-button)::before { transform: rotate(45d
 .badge.in_progress { background: var(--info-tint); color: var(--info); }
 .badge.rejected, .badge.cancelled, .badge.disputed { background: var(--danger-tint); color: var(--danger); }
 .badge.running, .badge.ready { color: var(--info); }
+.badge.tournament-status {
+  max-inline-size: 100%;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--status-ink) 32%, var(--status-fill));
+  border-radius: 999px;
+  background: var(--status-fill);
+  color: var(--status-ink);
+  font-size: .8125rem;
+}
+.tournament-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tournament-status.draft { --status-ink: #d2b27c; --status-fill: #35291c; }
+.tournament-status.published { --status-ink: #94c7a3; --status-fill: #1f3427; }
+.tournament-status.in_progress { --status-ink: #a0bfe1; --status-fill: #203041; }
+.tournament-status.cancelled { --status-ink: #d4a0a7; --status-fill: #3a272c; }
+.tournament-status.completed { --status-ink: #bdc5d0; --status-fill: #2b3038; }
+:root[data-theme="light"] .tournament-status.draft { --status-ink: #7d5317; --status-fill: #f2ebda; }
+:root[data-theme="light"] .tournament-status.published { --status-ink: #316344; --status-fill: #e3efe6; }
+:root[data-theme="light"] .tournament-status.in_progress { --status-ink: #37588d; --status-fill: #e1e9f4; }
+:root[data-theme="light"] .tournament-status.cancelled { --status-ink: #85454a; --status-fill: #f2e3e4; }
+:root[data-theme="light"] .tournament-status.completed { --status-ink: #525a66; --status-fill: #f1f2f3; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 1px; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); }
 .stat { display: grid; gap: 5px; padding: 12px; background: var(--surface); }
 .stat dt { color: var(--muted); font-size: .78rem; }

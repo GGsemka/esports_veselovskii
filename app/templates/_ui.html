@@ -23,13 +23,13 @@
 </svg>
 {% endmacro %}
 
-{% macro status(value) %}
+{% macro status(value, tournament=false) %}
 {%- set labels = {
   'draft':'Черновик', 'published':'Идёт регистрация', 'in_progress':'В игре', 'completed':'Завершён', 'cancelled':'Отменён',
   'pending':'На рассмотрении', 'approved':'Одобрена', 'rejected':'Отклонена', 'withdrawn':'Отозвана',
   'scheduled':'Запланирован', 'played':'Сыгран', 'walkover':'Техническая победа'
 } -%}
-<span class="badge {{ value }}">{{ labels.get(value, value) }}</span>
+<span class="badge {{ value }}{% if tournament %} tournament-status{% endif %}">{{ labels.get(value, value) }}</span>
 {% endmacro %}
 
 {% macro format_label(value) %}{{ {'single_elimination':'На выбывание', 'round_robin':'Круговой', 'solo':'Одиночный', 'team':'Командный'}.get(value, value) }}{% endmacro %}
