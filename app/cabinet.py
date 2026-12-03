@@ -1,3 +1,5 @@
+from datetime import datetime, time
+
 from flask import Blueprint, g, render_template
 
 from . import db
@@ -78,6 +80,18 @@ def matches():
             row["opponent"] = saved[f"name{opponent_side}"]
             row["score_for"] = saved[f"score{own_side}"]
             row["score_against"] = saved[f"score{opponent_side}"]
-    upcoming = [row for row in rows if row["status"] == "scheduled"]
-    past = [row for row in reversed(rows) if row["status"] != "scheduled"]
-    return render_template("my_matches.html", upcoming=upcoming, past=past)
+    now = datetime.now()
+    upcoming = []
+    overdue = []
+    past = []
+    for row in rows:
+        scheduled = row["scheduled_at"]
+        if row["status"] != "scheduled" or row["tournament_status"] == "cancelled":
+            past.append(row)
+        elif scheduled and (
+            scheduled.date() < now.date() or (scheduled.time() != time.min and scheduled < now)
+        ):
+            overdue.append(row)
+        else:
+            upcoming.append(row)
+    return render_template("my_matches.html", upcoming=upcoming, overdue=overdue, past=past[::-1])
