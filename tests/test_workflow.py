@@ -348,6 +348,15 @@ def test_catalog_combines_filters_sorting_and_pagination(app, client):
 
         html = client.get("/", query_string=query).get_data(as_text=True)
         assert f'<option value="{game_id}" selected>' in html
+        page_two = client.get("/", query_string={**query, "page": 2}).get_data(as_text=True)
+        detail_url = unescape(re.search(r'<a class="tournament-link" href="([^"]+)"', page_two)[1])
+        detail_html = client.get(detail_url).get_data(as_text=True)
+        breadcrumb = re.search(r'<nav class="breadcrumb"[^>]*>\s*<a href="([^"]+)"', detail_html)[1]
+        back = urlparse(unescape(breadcrumb))
+        assert back.path == "/" and back.fragment == "tournaments"
+        assert parse_qs(back.query) == {
+            "game": [str(game_id)], "page": ["2"], "q": ["championship"], "sort": ["title_asc"],
+        }
         hrefs = [
             parse_qs(urlparse(unescape(href)).query) for href in re.findall(r'href="([^"]+)"', html)
         ]

@@ -55,41 +55,67 @@
   if (filters) {
     let searchDelay;
     let pending;
+    let failed;
     let displayedQuery = window.location.search;
+    let displayedValues = new FormData(filters);
     const results = document.querySelector('#catalog-results');
     const count = document.querySelector('.catalog-count');
+    const feedback = document.querySelector('[data-catalog-status]');
+    const retry = document.querySelector('[data-catalog-retry]');
+
+    const setFeedback = (message = '', busy = false) => {
+      feedback.textContent = message;
+      results.setAttribute('aria-busy', String(busy));
+      results.inert = busy;
+      retry.hidden = !failed;
+    };
+
+    const restoreFilters = () => {
+      for (const [name, value] of displayedValues) filters.elements.namedItem(name).value = value;
+    };
+
+    const cancelUpdate = () => {
+      clearTimeout(searchDelay);
+      pending?.abort();
+      pending = undefined;
+      failed = undefined;
+    };
 
     const refreshCatalog = async (url, fromHistory = false) => {
       const request = new AbortController();
       pending = request;
+      setFeedback('Обновляем список…', true);
       try {
         const response = await fetch(url, { signal: request.signal });
         if (!response.ok) throw new Error('Catalog request failed');
         const documentUpdate = new DOMParser().parseFromString(await response.text(), 'text/html');
         const nextResults = documentUpdate.querySelector('#catalog-results');
-        if (!nextResults) throw new Error('Catalog results are missing');
+        const nextFilters = documentUpdate.querySelector('[data-catalog-filters]');
+        if (!nextResults || !nextFilters) throw new Error('Catalog results are missing');
         if (request.signal.aborted) return;
 
         results.replaceChildren(...nextResults.childNodes);
         if (count) count.textContent = documentUpdate.querySelector('.catalog-count')?.textContent ?? '';
+        displayedValues = new FormData(nextFilters);
         if (fromHistory) {
-          for (const field of documentUpdate.querySelector('[data-catalog-filters]').elements) {
-            if (field.name) filters.elements.namedItem(field.name).value = field.value;
-          }
+          restoreFilters();
         } else if (url.href !== window.location.href) {
           history.pushState(null, '', url);
         }
         displayedQuery = url.search;
+        setFeedback();
       } catch {
         if (request.signal.aborted) return;
-        if (fromHistory) window.location.reload();
-        else window.location.assign(url);
+        failed = { url, fromHistory };
+        setFeedback('Не удалось обновить список. Показаны предыдущие результаты.');
+      } finally {
+        if (pending === request) pending = undefined;
       }
     };
 
     const queueFilters = delay => {
-      clearTimeout(searchDelay);
-      pending?.abort();
+      cancelUpdate();
+      setFeedback('Обновляем список…', true);
       searchDelay = setTimeout(() => {
         const url = new URL(filters.action);
         url.search = new URLSearchParams(new FormData(filters));
@@ -108,10 +134,19 @@
     filters.addEventListener('input', event => {
       if (event.target.matches('input[type="search"]') && !event.isComposing) queueFilters(250);
     });
+    retry.addEventListener('click', () => {
+      const { url, fromHistory } = failed;
+      cancelUpdate();
+      refreshCatalog(url, fromHistory);
+      (filters.querySelector('input[type="search"]') || filters.querySelector('select')).focus();
+    });
     window.addEventListener('popstate', () => {
-      if (displayedQuery === window.location.search) return;
-      clearTimeout(searchDelay);
-      pending?.abort();
+      cancelUpdate();
+      if (displayedQuery === window.location.search) {
+        restoreFilters();
+        setFeedback();
+        return;
+      }
       refreshCatalog(new URL(window.location.href), true);
     });
   }

@@ -33,7 +33,7 @@
               <a href="{{ url_for('cabinet.matches') }}"{% if request.endpoint == 'cabinet.matches' %} aria-current="page"{% endif %}>{{ icon('matches') }}<span>Матчи</span></a>
               <a href="{{ url_for('teams.team') }}"{% if request.endpoint == 'teams.team' %} aria-current="page"{% elif request.path.startswith('/teams/') %} aria-current="location"{% endif %}>{{ icon('team') }}<span>Команда</span></a>
             {% elif g.user.role == 'organizer' %}
-              <a href="{{ url_for('organizer.mine') }}"{% if request.endpoint == 'organizer.mine' %} aria-current="page"{% endif %}>{{ icon('manage') }}<span>Управление</span></a>
+              <a href="{{ url_for('organizer.mine') }}"{% if request.endpoint == 'organizer.mine' %} aria-current="page"{% elif request.blueprint in ['organizer', 'chat'] or (is_tournament and is_owner|default(false)) %} aria-current="location"{% endif %}>{{ icon('manage') }}<span>Управление</span></a>
             {% elif g.user.role == 'admin' %}
               <a href="{{ url_for('admin.users') }}"{% if request.path.startswith('/admin/users') %} aria-current="page"{% endif %}>{{ icon('team') }}<span>Пользователи</span></a>
               <a href="{{ url_for('admin.games') }}"{% if request.path.startswith('/admin/games') %} aria-current="page"{% endif %}>{{ icon('games') }}<span>Игры</span></a>

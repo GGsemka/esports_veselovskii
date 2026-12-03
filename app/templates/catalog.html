@@ -46,6 +46,7 @@
     {% set chosen_game = game|default(request.args.get('game', 0))|string %}
     {% set query = q|default(request.args.get('q', '')) %}
     {% set sorting = sort|default(request.args.get('sort', 'new_desc')) %}
+    {% set filters_active = query or chosen_game != '0' or sorting != 'new_desc' %}
     <form class="filters" data-catalog-filters method="get" action="{{ url_for(request.endpoint) }}">
       {% if not archived %}<label class="field filter-search"><span>Поиск</span><span class="search-field">{{ icon('search') }}<input type="search" name="q" value="{{ query }}" placeholder="Найти турнир"></span></label>{% endif %}
       <label class="field"><span>Дисциплина</span>
@@ -62,16 +63,21 @@
       </label>{% endif %}
       <noscript><button class="button" type="submit">Показать турниры</button></noscript>
     </form>
+    <div class="catalog-feedback">
+      <p data-catalog-status role="status" aria-atomic="true"></p>
+      <button class="button button-secondary" type="button" data-catalog-retry hidden>Повторить</button>
+    </div>
     <div id="catalog-results">
     {% if tournaments %}
     <div class="cards tournament-cards">
       {% for t in tournaments %}
+      {% set detail_url = url_for('public.detail', tournament_id=t.id, back=back|default(none)) %}
       <article class="card tournament-card">
-        <a class="tournament-cover cover-{{ t.game_id|default(loop.index)|int % 4 }}" tabindex="-1" aria-hidden="true" href="/tournaments/{{ t.id }}">
+        <a class="tournament-cover cover-{{ t.game_id|default(loop.index)|int % 4 }}" tabindex="-1" aria-hidden="true" href="{{ detail_url }}">
           {{ tournament_art(t, lazy=true) }}
         </a>
         <div class="tournament-body">
-          <h3><a class="tournament-link" href="/tournaments/{{ t.id }}">{{ t.title }}</a></h3>
+          <h3><a class="tournament-link" href="{{ detail_url }}">{{ t.title }}</a></h3>
           <div class="tournament-meta">
             <span class="game-label">{{ t.game_name }}</span>
             {{ status(t.status, tournament=true) }}
@@ -85,7 +91,9 @@
       {% endfor %}
     </div>
     {% else %}
-      {{ empty('Ничего не найдено по запросу «' ~ query ~ '»' if query else ('Пока нет завершённых турниров' if archived else 'Пока нет активных турниров'), 'Попробуйте выбрать другую дисциплину или изменить фильтры.' if query or chosen_game != '0' else '') }}
+      {% call empty('Ничего не найдено по запросу «' ~ query ~ '»' if query else ('Пока нет завершённых турниров' if archived else 'Пока нет активных турниров'), 'Попробуйте выбрать другую дисциплину или изменить фильтры.' if filters_active else '') %}
+        {% if filters_active %}<a class="button button-secondary" href="{{ url_for(request.endpoint, _anchor='tournaments') }}">Сбросить фильтры</a>{% endif %}
+      {% endcall %}
     {% endif %}
     {% set current = page|default(1) %}
     {% set page_count = total_pages|default(pages|default(1)) %}
