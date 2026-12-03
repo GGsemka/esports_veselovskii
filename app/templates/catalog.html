@@ -76,13 +76,10 @@
             <span class="game-label">{{ t.game_name }}</span>
             {{ status(t.status, tournament=true) }}
           </div>
-          <div class="tournament-schedule">
+          <div class="tournament-footer">
             <p class="tournament-dates"><span>{{ date(t.start_date) }}</span>{% if t.end_date %} <span>– {{ date(t.end_date) }}</span>{% endif %}</p>
-            {% if archived and t.completed_at %}
-              <p class="tournament-completed">Дата завершения {{ date(t.completed_at) }}</p>
-            {% endif %}
+            <span class="tournament-more" aria-hidden="true">Подробнее</span>
           </div>
-          <span class="tournament-more" aria-hidden="true">Подробнее <span class="tournament-more-chevron">&gt;</span></span>
         </div>
       </article>
       {% endfor %}
