@@ -13,7 +13,7 @@
 <div class="wrap page">
   {{ title_head('Пользователи', 'Управление аккаунтами и ролями на платформе.') }}
   <details class="panel admin-create">
-    <summary>Создать пользователя</summary>
+    <summary class="button button-secondary">Создать пользователя</summary>
     <form class="fields" method="post" action="{{ url_for('admin.create_user') }}">
       {{ csrf() }}<div class="cols">{{ user_fields() }}</div>
       <div><button class="button" type="submit">Создать пользователя</button></div>
@@ -24,7 +24,7 @@
   <tbody>{% for user in users %}<tr>
     <td><strong>{{ user.nickname }}</strong></td><td>{{ user.email }}</td><td><span class="badge">{{ role_label(user.role) }}</span></td><td>{{ date(user.created_at) }}</td>
     <td><details class="admin-edit">
-      <summary>Изменить</summary>
+      <summary class="button button-secondary">Изменить</summary>
       <form class="fields" action="{{ url_for('admin.update_user', user_id=user.id) }}" method="post">
         {{ csrf() }}{{ user_fields(user) }}<button class="button" type="submit">Сохранить</button>
       </form>

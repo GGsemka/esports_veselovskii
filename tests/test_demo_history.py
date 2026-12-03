@@ -14,7 +14,7 @@ def test_standard_demo_archive_lists_results_and_filters(app, client):
 
     with app.app_context():
         rows = db.all(
-            """SELECT id,title,game_id,completed_at,results_snapshot FROM tournaments
+            """SELECT id,title,game_id,end_date,completed_at,results_snapshot FROM tournaments
                WHERE status='completed' ORDER BY completed_at DESC,id DESC"""
         )
         dates = {title: day for _, title, day, _, _, _ in ARCHIVED_DEMO_TOURNAMENTS}
@@ -43,6 +43,9 @@ def test_standard_demo_archive_lists_results_and_filters(app, client):
             assert all(entry["name"] in html and entry["rank"] for entry in snapshot["standings"])
             if row["title"] in dates:
                 assert row["completed_at"].date().isoformat() == dates[row["title"]]
+            else:
+                assert row["completed_at"].date() == row["end_date"]
+                assert row["end_date"].isoformat() == "2026-11-26"
         assert len({row["game_id"] for row in rows if row["title"] in dates}) == 6
 
         selected = rows[-1]["game_id"]

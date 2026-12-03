@@ -1,4 +1,6 @@
-from flask import Blueprint, abort, current_app, g, render_template, request
+from urllib.parse import parse_qsl, urlencode
+
+from flask import Blueprint, abort, current_app, g, render_template, request, url_for
 
 from . import db
 from .brackets import round_dates
@@ -44,6 +46,14 @@ def catalog(history):
     rows = db.all(
         CARD + where + " ORDER BY " + order + " LIMIT %s OFFSET %s", (*args, size, (page - 1) * size)
     )
+    back_filters = {"game": game} if game else {}
+    if page > 1:
+        back_filters["page"] = page
+    if not history:
+        if q:
+            back_filters["q"] = q
+        if sort != "new_desc":
+            back_filters["sort"] = sort
     return render_template(
         "catalog.html",
         tournaments=rows,
@@ -55,6 +65,7 @@ def catalog(history):
         page=page,
         total=total,
         history=history,
+        back=urlencode(back_filters) or None,
     )
 
 
@@ -91,6 +102,16 @@ def detail(tournament_id):
     )
     if tournament["status"] in {"draft", "cancelled"} and not is_owner:
         abort(404)
+    archived = tournament["status"] == "completed"
+    catalog_endpoint = "public.history" if archived else "public.index"
+    allowed_filters = {"game", "page"} if archived else {"game", "page", "q", "sort"}
+    try:
+        back_filters = {
+            key: value for key, value in parse_qsl(request.args.get("back", ""), max_num_fields=4)
+            if key in allowed_filters
+        }
+    except ValueError:
+        back_filters = {}
     participants = db.all(
         """SELECT r.id,COALESCE(tm.name,u.nickname) AS name
                               FROM registrations r LEFT JOIN teams tm ON tm.id=r.team_id
@@ -133,6 +154,7 @@ def detail(tournament_id):
     return render_template(
         "detail.html",
         tournament=tournament,
+        catalog_url=url_for(catalog_endpoint, _anchor="tournaments", **back_filters),
         games=db.all("SELECT id,name FROM games ORDER BY name LIMIT 4"),
         is_owner=is_owner,
         participants=participants,

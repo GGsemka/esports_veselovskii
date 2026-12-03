@@ -1,4 +1,4 @@
-{% from "_ui.html" import icon, csrf with context %}
+{% from "_ui.html" import brand_link, icon, csrf with context %}
 {% set is_tournament = request.endpoint == 'public.detail' and tournament is defined %}
 {% set is_archive = request.endpoint == 'public.history' or (is_tournament and tournament.status == 'completed') %}
 {% set is_public_tournament = request.endpoint == 'public.index' or is_archive or is_tournament %}
@@ -17,9 +17,7 @@
   <a class="skip-link button" href="#main">К содержимому</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ url_for('public.index') }}" aria-label="Арена — главная">
-        <span class="brand-symbol">{{ icon('brand') }}</span>АРЕНА
-      </a>
+      {{ brand_link() }}
       <nav class="home-nav" aria-label="Главное меню">
         <a href="{{ url_for('public.index') }}"{% if is_public_tournament and not is_archive %} aria-current="{{ 'location' if is_tournament else 'page' }}"{% endif %}>Турниры</a>
         <a href="{{ url_for('public.history') }}"{% if is_archive %} aria-current="{{ 'location' if is_tournament else 'page' }}"{% endif %}>История</a>
@@ -27,7 +25,7 @@
       <div class="header-controls">
         {% if g.user %}
         <details class="sections-menu">
-          <summary class="icon-button" aria-label="Разделы" title="Разделы">{{ icon('menu') }}</summary>
+          <summary class="button button-secondary icon-button" aria-label="Разделы" title="Разделы">{{ icon('menu') }}</summary>
           <nav class="sections-panel" aria-label="Разделы аккаунта">
             {% if g.user.role == 'player' %}
               <a href="{{ url_for('auth.profile') }}"{% if request.endpoint == 'auth.profile' %} aria-current="page"{% endif %}>{{ icon('team') }}<span>Профиль</span></a>
@@ -35,7 +33,7 @@
               <a href="{{ url_for('cabinet.matches') }}"{% if request.endpoint == 'cabinet.matches' %} aria-current="page"{% endif %}>{{ icon('matches') }}<span>Матчи</span></a>
               <a href="{{ url_for('teams.team') }}"{% if request.endpoint == 'teams.team' %} aria-current="page"{% elif request.path.startswith('/teams/') %} aria-current="location"{% endif %}>{{ icon('team') }}<span>Команда</span></a>
             {% elif g.user.role == 'organizer' %}
-              <a href="{{ url_for('organizer.mine') }}"{% if request.endpoint == 'organizer.mine' %} aria-current="page"{% endif %}>{{ icon('manage') }}<span>Управление</span></a>
+              <a href="{{ url_for('organizer.mine') }}"{% if request.endpoint == 'organizer.mine' %} aria-current="page"{% elif request.blueprint in ['organizer', 'chat'] or (is_tournament and is_owner|default(false)) %} aria-current="location"{% endif %}>{{ icon('manage') }}<span>Управление</span></a>
             {% elif g.user.role == 'admin' %}
               <a href="{{ url_for('admin.users') }}"{% if request.path.startswith('/admin/users') %} aria-current="page"{% endif %}>{{ icon('team') }}<span>Пользователи</span></a>
               <a href="{{ url_for('admin.games') }}"{% if request.path.startswith('/admin/games') %} aria-current="page"{% endif %}>{{ icon('games') }}<span>Игры</span></a>
@@ -44,15 +42,15 @@
         </details>
         {% endif %}
         <div class="header-actions">
-          <button class="icon-button" type="button" data-theme-toggle title="Переключить цветовую тему" aria-label="Светлая тема" aria-pressed="false">
-            {{ icon('sun') }}{{ icon('moon') }}
+          <button class="button theme-switch" type="button" data-theme-toggle title="Переключить цветовую тему" aria-label="Светлая тема" aria-pressed="false">
+            <span class="theme-switch-thumb">{{ icon('sun') }}{{ icon('moon') }}</span>
           </button>
           {% if g.user %}
             {% if g.user.role == 'player' %}<a class="user-label user-link" href="{{ url_for('auth.profile') }}" title="Профиль">{{ g.user.nickname }}</a>
             {% else %}<span class="user-label">{{ g.user.nickname }}</span>{% endif %}
-            <form action="{{ url_for('auth.logout') }}" method="post">{{ csrf() }}<button class="button button-secondary" type="submit">Выйти</button></form>
+            <form action="{{ url_for('auth.logout') }}" method="post">{{ csrf() }}<button class="button button-secondary header-auth-button" type="submit">Выйти</button></form>
           {% else %}
-            <a class="button" href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Войти</a>
+            <a class="button header-auth-button" href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Войти</a>
           {% endif %}
         </div>
       </div>
@@ -71,9 +69,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-intro">
-        <a class="brand" href="{{ url_for('public.index') }}" aria-label="Арена — главная">
-          <span class="brand-symbol">{{ icon('brand') }}</span>АРЕНА
-        </a>
+        {{ brand_link() }}
         <p>Площадка для киберспортивных турниров</p>
         <a class="button footer-action" href="{{ url_for('public.index', _anchor='tournaments') }}">Найти турнир</a>
       </div>

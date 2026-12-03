@@ -11,7 +11,7 @@
 <div class="wrap page">
   {{ title_head('Справочник игр', 'Дисциплины, виды участия и размеры команд.') }}
   <details class="panel admin-create">
-    <summary>Добавить игру</summary>
+    <summary class="button button-secondary">Добавить игру</summary>
     <form class="fields" method="post" action="{{ url_for('admin.create_game') }}" data-team-sizes>
       {{ csrf() }}<div class="cols">{{ game_fields() }}</div>
       <div><button class="button" type="submit">Добавить игру</button></div>
@@ -22,7 +22,7 @@
   <tbody>{% for game in games %}<tr>
     <td><strong>{{ game.name }}</strong></td><td>{{ format_label(game.format) }}</td><td>{{ game.team_size_min }}</td><td>{{ game.team_size_max }}</td>
     <td><details class="admin-edit">
-      <summary>Изменить</summary>
+      <summary class="button button-secondary">Изменить</summary>
       <form class="fields" method="post" action="{{ url_for('admin.update_game', game_id=game.id) }}" data-team-sizes>
         {{ csrf() }}{{ game_fields(game) }}<button class="button" type="submit">Сохранить</button>
       </form>

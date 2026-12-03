@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 
 from . import db
 from .brackets import round_dates
-from .competition import generate_bracket, play_demo_tournament, record_result
+from .competition import generate_bracket, play_demo_tournament
 
 SCHEMA = Path(__file__).resolve().parent.parent / "schema.sql"
 GAMES = [
@@ -32,6 +32,7 @@ TITLES = [
     "Осенний финал",
 ]
 DEMO_NAMES = ["arena_org", "arena_admin", "arena_player", "arena_rival"]
+AUTUMN_FINAL_END = date(2026, 11, 26)
 
 
 # Discipline slug, title, completion date, format, participants, and scores in round order.
@@ -148,8 +149,12 @@ def seed(password, benchmark=False):
             name, _, _, kind, art = GAMES[idx]
             title = f"Тестовая лига {i:04d}" if benchmark else TITLES[i]
             start = today + timedelta(days=i % 14 + 1)
-            if not benchmark and i >= 6:
-                start = today - timedelta(days=8 if i == 7 else 1)
+            created = today - timedelta(days=i % 100)
+            if not benchmark and i == 6:
+                start = today - timedelta(days=1)
+            elif not benchmark and i == 7:
+                start = AUTUMN_FINAL_END - timedelta(days=3)
+                created = start
             tournaments.append(
                 db.execute(
                     """INSERT INTO tournaments
@@ -166,7 +171,7 @@ def seed(password, benchmark=False):
                         start,
                         start + timedelta(days=3),
                         f"art/{art}.svg",
-                        today - timedelta(days=i % 100),
+                        created,
                     ),
                 )
             )
@@ -183,10 +188,9 @@ def seed(password, benchmark=False):
                     )
     if not benchmark:
         g.user = {"id": ids[0], "role": "organizer"}
-        for tid in tournaments[-2:]:
-            generate_bracket(tid)
-        match = db.one("SELECT id FROM matches WHERE tournament_id=%s", (tournaments[-1],))
-        record_result(match["id"], {"score1": "2", "score2": "1"})
+        generate_bracket(tournaments[-2])
+        with db.transaction():
+            play_demo_tournament(tournaments[-1], ((2, 1),), AUTUMN_FINAL_END)
 
 
 def seed_featured_tournaments():

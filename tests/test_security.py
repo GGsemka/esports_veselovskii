@@ -54,6 +54,7 @@ def test_account_validation_password_storage_and_profile_credentials(app):
         )
         assert b"invalid-email" in invalid.data
         assert "Пароли не совпадают" in invalid.get_data(as_text=True)
+        assert invalid.data.count(b'aria-invalid="true"') == 4
         assert db.one("SELECT id FROM users") is None
         assert post(visitor, "/register", **registration).headers["Location"] == "/login"
         user = db.one("SELECT * FROM users WHERE nickname=%s", (registration["nickname"],))
@@ -66,6 +67,7 @@ def test_account_validation_password_storage_and_profile_credentials(app):
         for login in ("unknown@example.test", registration["email"]):
             wrong = post(visitor, "/login", status=200, login=login, password="bad password")
             assert "Неверный логин или пароль" in wrong.get_data(as_text=True)
+            assert b"data-form-error" in wrong.data
         post(visitor, "/login", login=registration["email"], password=registration["password"])
         with visitor.session_transaction() as session:
             assert session["user_id"] == user["id"]
@@ -92,6 +94,26 @@ def test_account_validation_password_storage_and_profile_credentials(app):
         refresh_csrf()
         post(visitor, "/login", status=200, login="Updated_Player", password=registration["password"])
         post(visitor, "/login", login="Updated_Player", password="replacement password")
+
+
+def test_login_preserves_tournament_destination_and_rejects_external_return(app):
+    visitor = sign_in(app)
+    destination = "/tournaments/1?back=game%3D1"
+    registration = {
+        "nickname": "Returning_Player",
+        "email": "returning@example.test",
+        "password": "original password",
+        "confirm": "original password",
+    }
+    created = post(visitor, "/register", **registration, next=destination)
+    assert created.headers["Location"].startswith("/login?next=")
+    assert b'name="next"' in visitor.get(created.headers["Location"]).data
+    login = {"login": registration["email"], "password": registration["password"]}
+    assert post(visitor, "/login", **login, next=destination).headers["Location"] == destination
+
+    for outside in ("https://example.test/tournaments/1", "//example.test/tournaments/1"):
+        visitor = sign_in(app)
+        assert post(visitor, "/login", **login, next=outside).headers["Location"] == "/"
 
 
 @pytest.mark.fr("FR-006", "FR-016", "FR-024", "FR-025", "NFR-004")
