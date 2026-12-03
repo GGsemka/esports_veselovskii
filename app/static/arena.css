@@ -112,6 +112,37 @@ code, .mono { font-family: var(--tech); }
 .header-controls, .header-actions { display: flex; align-items: center; gap: 10px; }
 .header-controls { margin-inline-start: auto; }
 .header-actions .button { white-space: nowrap; }
+.header-actions .header-auth-button { min-inline-size: 112px; }
+.header-actions .theme-switch {
+  --button-size: 30px;
+  --button-fill: var(--surface-emphasis);
+  --button-outline: var(--button-secondary-border);
+  --button-hover-fill: var(--surface-emphasis);
+  --button-hover-outline: var(--muted);
+  --button-icon-size: 15px;
+  position: relative;
+  flex: none;
+  inline-size: 58px;
+  padding: 0;
+  border-radius: 999px;
+}
+.theme-switch-thumb {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: translateX(28px);
+}
+:root[data-theme="light"] .theme-switch-thumb { transform: translateX(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch-thumb { transition: transform 180ms ease-out; }
+}
 .sections-menu { position: relative; }
 .sections-menu[open] .icon-button { border-color: var(--button-accent); }
 .sections-panel {
@@ -645,13 +676,16 @@ tbody tr:has(.admin-edit[open]) td { vertical-align: top; }
   .game-showcase { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 16px; }
   .game-feature { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); aspect-ratio: auto; }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   :root { --site-header-height: 92px; }
   .header-inner { flex-wrap: wrap; gap: 4px 7px; min-height: 55px; padding-block: 6px; }
   .site-header .brand { font-size: clamp(1.05rem, 4.4vw, 1.2rem); }
   .home-nav { gap: 10px; margin-left: 4px; }
   .home-nav a { min-height: 34px; font-size: .78rem; }
   .header-controls, .header-actions { gap: 4px; }
+  .header-actions .header-auth-button { min-inline-size: 96px; }
+}
+@media (max-width: 480px) {
   .page { padding-top: 22px; }
   .game-showcase { padding-bottom: 22px; margin-bottom: 22px; }
   .game-feature-copy p { font-size: .9rem; }
