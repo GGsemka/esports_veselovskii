@@ -116,6 +116,8 @@
     });
   }
 
+  document.querySelector('[data-form-error], .fields [aria-invalid="true"]')?.focus();
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   for (const poster of document.querySelectorAll('[data-preview-video]')) {
     const card = poster.closest('.game-feature');

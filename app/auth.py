@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from pymysql.err import IntegrityError
@@ -24,31 +25,50 @@ def read_identity_form(default=None):
 
 
 def identity_errors(form, password, confirm, *, user_id=None, password_required=False):
-    errors = []
+    errors = {}
     nickname = form["nickname"]
     email = form["email"]
     exclude = user_id or 0
     if not NICKNAME.fullmatch(nickname):
-        errors.append("Никнейм должен содержать 3–20 латинских букв, цифр или символов подчёркивания.")
+        errors["nickname"] = "Никнейм должен содержать 3–20 латинских букв, цифр или символов подчёркивания."
     elif db.one("SELECT id FROM users WHERE nickname=%s AND id<>%s", (nickname, exclude)):
-        errors.append("Этот никнейм уже занят.")
+        errors["nickname"] = "Этот никнейм уже занят."
     if len(email) > 120 or not EMAIL.fullmatch(email):
-        errors.append("Введите корректный адрес электронной почты.")
+        errors["email"] = "Введите корректный адрес электронной почты."
     elif db.one("SELECT id FROM users WHERE email=%s AND id<>%s", (email, exclude)):
-        errors.append("Этот адрес электронной почты уже зарегистрирован.")
+        errors["email"] = "Этот адрес электронной почты уже зарегистрирован."
     if password_required or password or confirm:
         if not 8 <= len(password) <= 1024:
-            errors.append("Пароль должен содержать от 8 до 1024 символов.")
+            errors["password"] = "Пароль должен содержать от 8 до 1024 символов."
         if password != confirm:
-            errors.append("Пароли не совпадают.")
+            errors["confirm"] = "Пароли не совпадают."
     return errors
+
+
+def tournament_return():
+    fields = request.form if request.method == "POST" else request.args
+    target = fields.get("next", "")
+    if not target.startswith("/") or target.startswith("//"):
+        return None
+    if "\\" in target or any(ord(char) < 32 for char in target):
+        return None
+    try:
+        url = urlsplit(target)
+    except ValueError:
+        return None
+    path = rf"{re.escape(request.script_root)}/tournaments/[1-9][0-9]*"
+    if not url.scheme and not url.netloc and re.fullmatch(path, url.path):
+        return url.geturl()
+    return None
 
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():
+    return_to = tournament_return()
     if g.user:
-        return redirect(url_for("public.index"))
+        return redirect(return_to or url_for("public.index"))
     form = {}
+    errors = {}
     if request.method == "POST":
         form = read_identity_form()
         password = request.form.get("password", "")
@@ -62,20 +82,20 @@ def register():
             except IntegrityError as error:
                 if error.args[0] != 1062:
                     raise
-                errors = ["Никнейм или адрес электронной почты уже занят."]
+                errors = {"form": "Никнейм или адрес электронной почты уже занят."}
             else:
                 flash("Аккаунт создан. Войдите в систему.", "success")
-                return redirect(url_for("auth.login"))
-        for message in errors:
-            flash(message, "error")
-    return render_template("register.html", form=form)
+                return redirect(url_for("auth.login", next=return_to))
+    return render_template("register.html", form=form, errors=errors, return_to=return_to)
 
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
+    return_to = tournament_return()
     if g.user:
-        return redirect(url_for("public.index"))
+        return redirect(return_to or url_for("public.index"))
     form = {}
+    errors = {}
     if request.method == "POST":
         login_value = request.form.get("login", "").strip()
         password = request.form.get("password", "")
@@ -95,10 +115,10 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             current_app.logger.info("login succeeded authenticated_user_id=%s", user["id"])
-            return redirect(url_for("public.index"))
+            return redirect(return_to or url_for("public.index"))
         current_app.logger.warning("login rejected")
-        flash("Неверный логин или пароль", "error")
-    return render_template("login.html", form=form)
+        errors["form"] = "Неверный логин или пароль"
+    return render_template("login.html", form=form, errors=errors, return_to=return_to)
 
 
 @bp.post("/logout")
@@ -114,6 +134,7 @@ def logout():
 @role_required("player")
 def profile():
     form = {field: g.user[field] for field in ("nickname", "email")}
+    errors = {}
     if request.method == "POST":
         form = read_identity_form()
         password = request.form.get("password", "")
@@ -133,10 +154,8 @@ def profile():
             except IntegrityError as error:
                 if error.args[0] != 1062:
                     raise
-                errors = ["Никнейм или адрес электронной почты уже занят."]
+                errors = {"form": "Никнейм или адрес электронной почты уже занят."}
             else:
                 flash("Профиль обновлён.", "success")
                 return redirect(url_for("auth.profile"))
-        for message in errors:
-            flash(message, "error")
-    return render_template("profile.html", form=form)
+    return render_template("profile.html", form=form, errors=errors)

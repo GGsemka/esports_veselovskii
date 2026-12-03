@@ -23,7 +23,7 @@ def create_user():
     form = read_identity_form()
     role = request.form.get("role", "")
     password = request.form.get("password", "")
-    errors = identity_errors(form, password, password, password_required=True)
+    errors = list(identity_errors(form, password, password, password_required=True).values())
     if role not in ROLES:
         errors.append("Выберите роль пользователя.")
     if not errors:
@@ -63,7 +63,7 @@ def update_user(user_id):
             form = read_identity_form(user)
             role = request.form.get("role", user["role"])
             password = request.form.get("password", "")
-            errors = identity_errors(form, password, password, user_id=user_id)
+            errors = list(identity_errors(form, password, password, user_id=user_id).values())
             if role not in ROLES:
                 errors.append("Выберите роль пользователя.")
             if role != "admin" and admins == {user_id}:

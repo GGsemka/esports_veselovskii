@@ -31,7 +31,7 @@
           {% endif %}
           {% if can_apply %}{{ post_button('/tournaments/' ~ t.id ~ '/apply', 'Подать заявку') }}{% endif %}
           {% if thread_id %}<a class="button button-secondary" href="/chats/{{ thread_id }}">Чат с организатором</a>{% endif %}
-          {% if not g.user and t.status == 'published' and not full %}<a class="button" href="{{ url_for('auth.login') }}">Войти для участия</a>{% endif %}
+          {% if not g.user and t.status == 'published' and not full %}<a class="button" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">Войти для участия</a>{% endif %}
         </div>
       </div>
       {% elif t.status == 'published' and g.user and g.user.role == 'player' %}
