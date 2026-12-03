@@ -30,7 +30,7 @@
   --button-font-weight: 750;
   --button-icon-size: 18px;
   --button-accent: var(--accent);
-  --button-accent-ink: var(--accent-ink);
+  --button-accent-ink: #201008;
   --button-secondary-border: #595959;
   --button-ghost-hover-bg: var(--surface-alt);
   --button-ghost-hover-ink: var(--ink);
@@ -199,7 +199,7 @@ code, .mono { font-family: var(--tech); }
 .footer-intro { display: grid; justify-items: start; gap: 18px; }
 .footer-intro .brand { --brand-accent: var(--brand-orange); color: var(--brand-white); font-size: 1.65rem; }
 .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
-.footer-group h2 { font: 750 .9rem/1.4 var(--heading); letter-spacing: 0; color: #5d5d5d; }
+.footer-group h2 { font: 750 .9rem/1.4 var(--heading); letter-spacing: 0; color: #a7a7a7; }
 .footer-group ul { display: grid; gap: 20px; list-style: none; padding: 0; margin: 18px 0 0; }
 .footer-group a { display: inline-block; overflow-wrap: anywhere; }
 .footer-group a:hover, .footer-bottom a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -233,7 +233,7 @@ code, .mono { font-family: var(--tech); }
   --button-fill: var(--button-accent);
   --button-ink: var(--button-accent-ink);
   --button-outline: transparent;
-  --button-hover-fill: color-mix(in srgb, var(--button-fill) 89%, black);
+  --button-hover-fill: color-mix(in srgb, var(--button-fill) 95%, black);
   --button-hover-ink: var(--button-ink);
   --button-hover-outline: var(--button-outline);
   display: inline-flex;
