@@ -65,7 +65,7 @@
   --info: #27566d;
   --info-tint: #d9e7ec;
   --button-secondary-border: #a7a7a7;
-  --button-ghost-hover-bg: #e2e2e2;
+  --button-ghost-hover-bg: var(--page-bg);
   --button-ghost-hover-ink: #5d5d5d;
 }
 
@@ -96,6 +96,8 @@ code, .mono { font-family: var(--tech); }
 .text-link { color: var(--accent); text-underline-offset: 3px; text-decoration: underline; }
 .wrap { width: min(var(--page), calc(100% - 64px)); margin-inline: auto; }
 .site-header { position: sticky; top: 0; z-index: 5; inline-size: 100%; border-bottom: 1px solid var(--header-line); background: var(--header-bg); }
+.site-header .header-inner,
+.site-footer .wrap { width: calc(100% - 56px); }
 .header-inner { min-height: 62px; display: flex; gap: 12px; align-items: center; }
 .brand {
   display: inline-block;
@@ -402,23 +404,23 @@ tr:last-child td { border-bottom: 0; }
 .search-field { position: relative; }
 .search-field svg { position: absolute; inset: 50% auto auto 10px; width: 19px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search-field input { padding-left: 36px !important; }
-.catalog-active {
+.catalog {
   --filter-panel-line: #303030;
   --filter-field-line: #3a3a3a;
   --filter-label-ink: #c9c9c9;
   --catalog-count-fill: #232323;
   --catalog-count-ink: #d3d3d3;
 }
-:root[data-theme="light"] .catalog-active {
+:root[data-theme="light"] .catalog {
   --filter-panel-line: var(--line);
   --filter-field-line: #bdbdbd;
   --filter-label-ink: var(--muted);
   --catalog-count-fill: var(--surface-alt);
   --catalog-count-ink: var(--ink);
 }
-.catalog-active .catalog-heading { align-items: center; margin-bottom: 14px; }
-.catalog-active .catalog-heading h1 { font-size: clamp(2.15rem, 3.2vw, 2.8rem); }
-.catalog-active .catalog-count {
+.catalog .catalog-heading { align-items: center; margin-bottom: 14px; }
+.catalog .catalog-heading h1 { font-size: clamp(2.15rem, 3.2vw, 2.8rem); }
+.catalog .catalog-count {
   min-width: 28px;
   padding: 4px 8px;
   border: 1px solid var(--filter-field-line);
@@ -427,18 +429,19 @@ tr:last-child td { border-bottom: 0; }
   color: var(--catalog-count-ink);
   text-align: center;
 }
-.catalog-active .filters {
+.catalog .filters {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px 16px 16px;
   border: 1px solid var(--filter-panel-line);
   border-radius: 8px;
   background: var(--surface);
 }
-.catalog-active .filters .field > span:first-child { color: var(--filter-label-ink); font-size: .82rem; }
-.catalog-active .filters :is(input[type="search"], select) { height: 44px; border-color: var(--filter-field-line); border-radius: 5px; }
-.catalog-active .filters noscript { grid-column: 1 / -1; }
+.catalog .filters .field > span:first-child { color: var(--filter-label-ink); font-size: .82rem; }
+.catalog .filters :is(input[type="search"], select) { height: 44px; border-color: var(--filter-field-line); border-radius: 5px; }
+.catalog .filters noscript { grid-column: 1 / -1; }
+.catalog-active .filters { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 720px) {
   .catalog-active .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .catalog-active .filter-search { grid-column: 1 / -1; }
@@ -771,12 +774,12 @@ a.workspace-game-link:hover { color: var(--accent); }
   display: grid;
   align-self: stretch;
   inline-size: 100%;
-  grid-template-columns: minmax(0, 34.8%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 41%) minmax(0, 1fr);
   gap: clamp(12px, 1.36vw, 20px);
-  padding: clamp(9px, 1.09vw, 16px);
+  padding: clamp(14px, 1.4vw, 16px) clamp(9px, 1.09vw, 16px);
   border: 1px solid transparent;
   border-radius: 9px;
-  aspect-ratio: 663 / 365;
+  aspect-ratio: 663 / 435;
 }
 .game-feature:focus-within {
   background: var(--surface);
@@ -852,7 +855,7 @@ a.workspace-game-link:hover { color: var(--accent); }
 
 @media (max-width: 850px) {
   .game-showcase { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 16px; }
-  .game-feature { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); aspect-ratio: auto; }
+  .game-feature { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); padding-block: 20px; aspect-ratio: auto; }
 }
 @media (max-width: 560px) {
   :root { --site-header-height: 92px; }

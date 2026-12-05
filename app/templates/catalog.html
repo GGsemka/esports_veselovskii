@@ -22,7 +22,7 @@
         <div class="game-poster"
              data-preview-video="{{ url_for('static', filename='art/feature-' ~ slug ~ '.mp4') }}"
              {% if slug == 'valorant' %}data-preview-fallback="{{ url_for('static', filename='art/feature-valorant-avc.mp4') }}"{% endif %}>
-          <img src="{{ url_for('static', filename='art/showcase-cs2.webp' if slug == 'cs2' else 'art/feature-' ~ slug ~ '.webp') }}" alt="" width="424" height="640">
+          <img src="{{ url_for('static', filename='art/showcase-' ~ slug ~ '.webp') }}" alt="" width="600" height="900">
         </div>
         <div class="game-feature-copy">
           <div class="game-feature-intro">
@@ -38,7 +38,7 @@
     </section>
     {% endif %}
   {% endif %}
-  <section id="tournaments"{% if not archived %} class="catalog-active"{% endif %} aria-labelledby="catalog-title">
+  <section id="tournaments" class="catalog{% if not archived %} catalog-active{% endif %}" aria-labelledby="catalog-title">
     <div class="catalog-heading">
       <h1 id="catalog-title">{{ 'История турниров' if archived else 'Турниры' }}</h1>
       {% if total is defined %}<span class="catalog-count" role="status" aria-label="Найдено турниров">{{ total }}</span>{% endif %}
