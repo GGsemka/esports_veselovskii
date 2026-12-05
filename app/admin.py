@@ -14,7 +14,9 @@ ROLES = ("player", "organizer", "admin")
 @role_required("admin")
 def users():
     rows = db.all("SELECT id,nickname,email,role,created_at FROM users ORDER BY nickname,id")
-    return render_template("admin_users.html", users=rows, roles=ROLES)
+    user_id = request.args.get("user", type=int)
+    selected = next((row for row in rows if row["id"] == user_id), rows[0] if rows else None)
+    return render_template("admin_users.html", users=rows, selected=selected, roles=ROLES)
 
 
 @bp.post("/admin/users")
@@ -88,7 +90,7 @@ def update_user(user_id):
         flash("Пользователь обновлён.", "success")
     for message in errors:
         flash(message, "error")
-    return redirect(url_for("admin.users"))
+    return redirect(url_for("admin.users", user=user_id))
 
 
 @bp.post("/admin/users/<int:user_id>/delete")
@@ -142,7 +144,10 @@ def delete_user(user_id):
 @bp.get("/admin/games")
 @role_required("admin")
 def games():
-    return render_template("admin_games.html", games=db.all("SELECT * FROM games ORDER BY name,id"))
+    rows = db.all("SELECT * FROM games ORDER BY name,id")
+    game_id = request.args.get("game", type=int)
+    selected = next((row for row in rows if row["id"] == game_id), rows[0] if rows else None)
+    return render_template("admin_games.html", games=rows, selected=selected)
 
 
 def save_game(game_id=None):
@@ -183,7 +188,7 @@ def save_game(game_id=None):
         flash("Игра с таким названием уже существует.", "error")
     else:
         flash("Игра сохранена.", "success")
-    return redirect(url_for("admin.games"))
+    return redirect(url_for("admin.games", game=game_id))
 
 
 @bp.post("/admin/games")
