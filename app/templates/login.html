@@ -1,22 +1,18 @@
-{% extends "base.html" %}
-{% from "_ui.html" import csrf, form_error with context %}
+{% extends "auth_layout.html" %}
+{% from "_ui.html" import csrf, form_error, password_toggle with context %}
 {% block title %}Вход{% endblock %}
-{% block content %}
-<div class="wrap page">
-  <div class="auth-shell">
-    <aside class="panel auth-copy"><h2>Возвращайтесь к игре</h2><p>Ваши команды, заявки и матчи ждут в личном кабинете.</p></aside>
-    <div class="panel auth-form">
-      <h1>Вход на Арену</h1>
-      <form method="post" class="fields">
-        {{ csrf() }}
-        {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
-        {{ form_error(errors) }}
-        <label class="field"><span>Никнейм или почта</span><input name="login" value="{{ form.login|default('') }}" autocomplete="username" maxlength="120" required></label>
-        <label class="field"><span>Пароль</span><input name="password" type="password" autocomplete="current-password" required></label>
-        <button class="button" type="submit">Войти</button>
-        <p class="quiet muted">Впервые здесь? <a class="text-link" href="{{ url_for('auth.register', next=return_to) }}">Зарегистрироваться</a></p>
-      </form>
+{% block account_content %}
+  <h1 id="account-title">Войти</h1>
+  <form method="post" class="fields">
+    {{ csrf() }}
+    {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
+    {{ form_error(errors) }}
+    <label class="field"><span>Никнейм или почта</span><input name="login" value="{{ form.login|default('') }}" autocomplete="username" maxlength="120" required></label>
+    <div class="field">
+      <label for="login-password">Пароль</label>
+      <div class="password-control"><input id="login-password" name="password" type="password" autocomplete="current-password" required>{{ password_toggle('login-password', 'Показать пароль') }}</div>
     </div>
-  </div>
-</div>
+    <button class="button account-submit" type="submit">Войти</button>
+  </form>
+  <div class="account-alternate"><p>Нет аккаунта?</p><a class="button button-secondary" href="{{ url_for('auth.register', next=return_to) }}">Создать аккаунт</a></div>
 {% endblock %}

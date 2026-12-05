@@ -22,6 +22,7 @@
   --info: #b6d9ec;
   --info-tint: #27373d;
   --radius: 3px;
+  --panel-radius: 9px;
   --button-size: 40px;
   --button-radius: 5px;
   --button-border-width: 1px;
@@ -343,12 +344,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .filters .field { flex: 1 1 150px; }
 .filters .filter-search { flex-grow: 2; }
 .form-card { max-width: 640px; }
-.auth-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; max-width: 880px; margin: 20px auto; }
-.auth-copy { display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; min-height: 310px; overflow: hidden; background: var(--surface); color: var(--ink); position: relative; isolation: isolate; }
-.auth-copy::before { content: ''; position: absolute; width: 300px; height: 300px; top: -135px; right: -60px; z-index: -1; transform: rotate(27deg); border: 12px solid var(--accent-tint); }
-.auth-copy p { color: var(--muted); margin-top: 10px; }
-.auth-form { align-self: center; }
-.auth-form h1 { font-size: 2rem; margin-bottom: 20px; }
 .flash-list { display: grid; gap: 8px; margin-top: 16px; }
 .flash { padding: 11px 15px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
 .flash.error, .flash.danger { border-left-color: var(--danger); }
@@ -378,9 +373,7 @@ tr:last-child td { border-bottom: 0; }
   .wrap { width: calc(100% - 32px); }
   .user-label { display: none; }
   .page { padding-block: 30px 48px; }
-  .cols, .auth-shell { grid-template-columns: 1fr; }
-  .auth-copy { min-height: 190px; }
-  .auth-form { order: -1; }
+  .cols { grid-template-columns: 1fr; }
   .panel, .card { padding: 16px; }
 }
 @media (max-width: 600px) {
@@ -847,3 +840,131 @@ tbody tr:has(.admin-edit[open]) td { vertical-align: top; }
   aspect-ratio: 424 / 640;
 }
 .tournament-cover .tournament-poster { object-fit: contain; object-position: center; }
+
+/* Account forms and the shared game strip. */
+.account-entry { padding-block-start: 44px; }
+.account-panel {
+  width: min(100% - 32px, 520px);
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+.account-panel h1 {
+  margin-block-end: 22px;
+  font-size: clamp(1.9rem, 3vw, 2.25rem);
+  line-height: 1.06;
+  text-align: center;
+}
+.account-panel .fields { gap: 14px; }
+.account-panel .field { font-size: .95rem; }
+.account-panel .field input:not([type=file]) {
+  min-height: 44px;
+  border-color: var(--button-secondary-border);
+  border-radius: var(--button-radius);
+}
+.account-panel .field input[aria-invalid="true"] { border-color: var(--danger); }
+.account-entry .account-panel .field input { min-height: 48px; }
+.account-submit { min-height: 44px; }
+.account-entry .account-submit { min-height: 48px; margin-block-start: 4px; }
+.account-alternate {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-block-start: 20px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: center;
+}
+.account-alternate .button { min-height: 44px; min-width: 112px; }
+.password-control { position: relative; min-width: 0; }
+.password-control:has(.password-toggle:not([hidden])) > input { padding-inline-end: 52px; }
+.password-toggle {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 3px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.password-toggle svg { width: 18px; }
+.password-toggle:focus-visible { outline-offset: -2px; }
+.password-toggle[aria-pressed=false] .icon-eye,
+.password-toggle[aria-pressed=true] .icon-eye-off { display: none; }
+.game-logo-band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 90rem;
+  margin-block-start: 104px;
+  min-height: 82px;
+  border-block-start: 1px solid var(--section-line);
+}
+.game-logo-window { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.game-logo-track { display: flex; }
+.game-logo-group {
+  flex: 0 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: 10px;
+}
+.game-logo-group[aria-hidden] { display: none; }
+.game-logo-group img {
+  flex: none;
+  width: 132px;
+  height: 36px;
+  object-fit: contain;
+  filter: grayscale(1) invert(1);
+  opacity: .73;
+}
+.game-logo-group .game-logo-dota { width: 68px; filter: none; }
+.game-logo-group .game-logo-lol { filter: brightness(0) invert(1); }
+.game-logo-group .game-logo-overwatch { height: 44px; }
+:root[data-theme=light] .game-logo-group img { filter: grayscale(1); }
+:root[data-theme=light] .game-logo-group :is(.game-logo-dota, .game-logo-lol) { filter: brightness(0); }
+.logo-pause { --button-size: 34px; flex: none; }
+.logo-pause svg { width: 16px; }
+[data-paused=true] .logo-pause .icon-pause,
+[data-paused=false] .logo-pause .icon-play { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .game-logo-band[data-paused] .game-logo-window {
+    mask-image: linear-gradient(90deg, transparent, black 44px, black calc(100% - 44px), transparent);
+  }
+  .game-logo-band[data-paused] .game-logo-track {
+    width: max-content;
+    animation: game-logos-right 48s linear infinite;
+  }
+  .game-logo-band[data-paused] .game-logo-group {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 36px;
+    padding: 0 36px 0 0;
+  }
+  .game-logo-band[data-paused=true] .game-logo-track { animation-play-state: paused; }
+}
+@keyframes game-logos-right {
+  from { transform: translateX(-33.3333333333%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .logo-pause { display: none; } }
+
+.profile-panel { width: min(100%, 520px); }
+.profile-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-fields legend { margin-block-end: 12px; padding: 0; font-size: 1.05rem; font-weight: 750; }
+.profile-password { border-block-start: 1px solid var(--line); padding-block-start: 7px; }
+.profile-password legend { padding-inline-end: 10px; }
+.profile-panel form { gap: 20px; }
+
+@media (max-width: 600px) {
+  .account-entry { padding-block-start: 26px; }
+  .game-logo-band { margin-block-start: 72px; min-height: 70px; }
+  .game-logo-group img { width: 98px; height: 26px; }
+  .game-logo-group .game-logo-overwatch { height: 34px; }
+  .game-logo-band[data-paused] .game-logo-group { gap: 18px; padding-inline-end: 18px; }
+}

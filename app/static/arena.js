@@ -272,6 +272,31 @@
     });
   }
 
+  for (const button of document.querySelectorAll('[data-password-toggle]')) {
+    const field = document.getElementById(button.getAttribute('aria-controls'));
+    const show = button.getAttribute('aria-label');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const shown = field.type === 'password';
+      field.type = shown ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(shown));
+      button.setAttribute('aria-label', shown ? show.replace('Показать', 'Скрыть') : show);
+    });
+  }
+
+  for (const band of document.querySelectorAll('[data-logo-band]')) {
+    const button = band.querySelector('[data-logo-pause]');
+    button.hidden = false;
+    band.dataset.paused = 'false';
+    button.addEventListener('click', () => {
+      const paused = band.dataset.paused !== 'true';
+      band.dataset.paused = String(paused);
+      const label = paused ? 'Возобновить движение логотипов' : 'Приостановить движение логотипов';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
+  }
+
   const tree = document.querySelector('[data-bracket-tree]');
   if (tree && typeof ResizeObserver !== 'undefined') {
     const wires = tree.querySelector('.bracket-wires');
