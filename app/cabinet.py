@@ -14,7 +14,7 @@ bp = Blueprint("cabinet", __name__)
 def tournaments():
     user_id = g.user["id"]
     rows = db.all(
-        """SELECT t.id,t.title,t.status,ga.name AS game_name,
+        """SELECT t.id,t.title,t.status,t.game_id,t.banner,t.start_date,t.end_date,ga.name AS game_name,
                             r.status AS registration_status,r.rejection_reason,ct.id AS thread_id
                      FROM registrations r JOIN tournaments t ON t.id=r.tournament_id
                      JOIN games ga ON ga.id=t.game_id

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_ui.html" import status, icon, date, empty, tournament_art with context %}
+{% from "_ui.html" import icon, empty, tournament_card with context %}
 {% set archived = history|default(request.path == '/history') %}
 {% block title %}{{ 'История' if archived else 'Турниры' }}{% endblock %}
 {% block content %}
@@ -72,22 +72,7 @@
     <div class="cards tournament-cards">
       {% for t in tournaments %}
       {% set detail_url = url_for('public.detail', tournament_id=t.id, back=back|default(none)) %}
-      <article class="card tournament-card">
-        <a class="tournament-cover cover-{{ t.game_id|default(loop.index)|int % 4 }}" tabindex="-1" aria-hidden="true" href="{{ detail_url }}">
-          {{ tournament_art(t, lazy=true) }}
-        </a>
-        <div class="tournament-body">
-          <h3><a class="tournament-link" href="{{ detail_url }}">{{ t.title }}</a></h3>
-          <div class="tournament-meta">
-            <span class="game-label">{{ t.game_name }}</span>
-            {{ status(t.status, tournament=true) }}
-          </div>
-          <div class="tournament-footer">
-            <p class="tournament-dates"><span>{{ date(t.start_date) }}</span>{% if t.end_date %} <span>– {{ date(t.end_date) }}</span>{% endif %}</p>
-            <span class="tournament-more" aria-hidden="true">Подробнее</span>
-          </div>
-        </div>
-      </article>
+      {{ tournament_card(t, detail_url, loop.index) }}
       {% endfor %}
     </div>
     {% else %}
