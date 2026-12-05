@@ -5,12 +5,14 @@ from .security import role_required
 
 bp = Blueprint("chat", __name__)
 THREADS = """SELECT ct.id,ct.tournament_id,ct.participant_user_id,ct.created_at,t.title,t.status,
-                    ga.name AS game_name,t.organizer_id,
+                    t.game_id,t.banner,t.start_date,t.end_date,
+                    ga.name AS game_name,t.organizer_id,org.nickname AS organizer_name,
                     CASE WHEN t.registration_type='team' THEN COALESCE(tm.name,u.nickname)
                          ELSE u.nickname END AS participant_name
              FROM chat_threads ct JOIN tournaments t ON t.id=ct.tournament_id
              JOIN games ga ON ga.id=t.game_id
              JOIN users u ON u.id=ct.participant_user_id
+             JOIN users org ON org.id=t.organizer_id
              LEFT JOIN teams tm ON tm.captain_id=u.id"""
 
 
@@ -42,7 +44,11 @@ def read_messages(thread_id, after=0):
 @bp.get("/tournaments/<int:tournament_id>/chats")
 @role_required("organizer")
 def threads(tournament_id):
-    tournament = db.one("SELECT id,title,organizer_id FROM tournaments WHERE id=%s", (tournament_id,))
+    tournament = db.one(
+        """SELECT t.id,t.title,t.status,t.organizer_id,g.name AS game_name
+           FROM tournaments t JOIN games g ON g.id=t.game_id WHERE t.id=%s""",
+        (tournament_id,),
+    )
     if not tournament:
         abort(404)
     if tournament["organizer_id"] != g.user["id"]:
@@ -59,7 +65,19 @@ def threads(tournament_id):
                      ORDER BY m.created_at DESC,m.id DESC,inbox.created_at DESC,inbox.id DESC""",
         (tournament_id,),
     )
-    return render_template("chat_threads.html", tournament=tournament, threads=rows)
+    selected_id = request.args.get("thread", type=int)
+    selected = next((row for row in rows if row["id"] == selected_id), rows[0] if rows else None)
+    preview = []
+    if selected:
+        preview = db.all(
+            """SELECT m.sender_id,u.nickname,m.text,m.created_at
+               FROM chat_messages m JOIN users u ON u.id=m.sender_id
+               WHERE m.thread_id=%s ORDER BY m.id DESC LIMIT 2""",
+            (selected["id"],),
+        )[::-1]
+    return render_template(
+        "chat_threads.html", tournament=tournament, threads=rows, selected=selected, preview=preview
+    )
 
 
 @bp.route("/chats/<int:thread_id>", methods=["GET", "POST"])

@@ -272,6 +272,108 @@
     });
   }
 
+  for (const button of document.querySelectorAll('[data-password-toggle]')) {
+    const field = document.getElementById(button.getAttribute('aria-controls'));
+    const show = button.getAttribute('aria-label');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const shown = field.type === 'password';
+      field.type = shown ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(shown));
+      button.setAttribute('aria-label', shown ? show.replace('Показать', 'Скрыть') : show);
+    });
+  }
+
+  for (const band of document.querySelectorAll('[data-logo-band]')) {
+    const button = band.querySelector('[data-logo-pause]');
+    button.hidden = false;
+    band.dataset.paused = 'false';
+    button.addEventListener('click', () => {
+      const paused = band.dataset.paused !== 'true';
+      band.dataset.paused = String(paused);
+      const label = paused ? 'Возобновить движение логотипов' : 'Приостановить движение логотипов';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
+  }
+
+  for (const input of document.querySelectorAll('.file-control input[type=file]')) {
+    const control = input.closest('.file-control');
+    const filename = control.querySelector('[data-file-name]');
+    const refresh = () => { filename.textContent = input.files[0]?.name || 'Файл не выбран'; };
+    control.dataset.fileEnhanced = '';
+    input.addEventListener('change', refresh);
+    refresh();
+  }
+
+  for (const group of document.querySelectorAll('[data-entity-preview]')) {
+    const form = group.querySelector('form');
+    const name = form.elements.namedItem('title') || form.elements.namedItem('name');
+    const discipline = form.elements.namedItem('game_id');
+    const start = form.elements.namedItem('start_date');
+    const end = form.elements.namedItem('end_date');
+    const file = form.querySelector('input[type=file]');
+    const title = group.querySelector('[data-preview-title]');
+    const game = group.querySelector('[data-preview-game]');
+    const size = group.querySelector('[data-preview-size]');
+    const dates = group.querySelector('[data-preview-dates]');
+    const picture = group.querySelector('[data-preview-image]');
+    const placeholder = group.querySelector('[data-preview-placeholder]');
+    const savedPicture = picture.getAttribute('src');
+    const titlePlaceholder = start ? 'Название турнира' : 'Название команды';
+    let previewUrl;
+
+    const refresh = () => {
+      const option = discipline.selectedOptions[0];
+      title.textContent = name.value.trim() || titlePlaceholder;
+      game.textContent = option.value ? (option.dataset.previewGameName || option.textContent) : 'Дисциплина';
+      if (size) {
+        size.textContent = option.dataset.previewSize || '';
+        size.hidden = !option.dataset.previewSize;
+      }
+      if (dates) {
+        const period = [start.value, end.value].filter(Boolean).map(value => value.split('-').reverse().join('.'));
+        dates.textContent = period.join(' – ') || 'Даты турнира';
+      }
+    };
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    refresh();
+
+    file.addEventListener('change', () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const upload = file.files[0];
+      previewUrl = upload && file.validity.valid ? URL.createObjectURL(upload) : null;
+      const src = previewUrl || savedPicture;
+      if (src) picture.src = src;
+      else picture.removeAttribute('src');
+      picture.hidden = !src;
+      placeholder.hidden = Boolean(src);
+    });
+  }
+
+  for (const list of document.querySelectorAll('.directory-list')) {
+    const current = list.querySelector('[aria-current]');
+    if (!current) continue;
+    const viewport = list.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.bottom > viewport.bottom) list.scrollTop += item.bottom - viewport.bottom + 10;
+  }
+
+  for (const button of document.querySelectorAll('[data-disclose]')) {
+    const details = document.getElementById(button.getAttribute('aria-controls'));
+    details.querySelector('summary').hidden = true;
+    details.hidden = true;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = details.hidden;
+      details.hidden = !open;
+      details.open = open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) details.querySelector('textarea').focus();
+    });
+  }
+
   const tree = document.querySelector('[data-bracket-tree]');
   if (tree && typeof ResizeObserver !== 'undefined') {
     const wires = tree.querySelector('.bracket-wires');
@@ -303,21 +405,22 @@
   const feed = document.querySelector('[data-chat-feed]');
   if (!feed) return;
 
-  const organizerId = Number(feed.dataset.organizerUser);
+  const viewerId = Number(feed.dataset.viewerId);
+  let day = feed.dataset.chatDay;
   let after = Number(feed.dataset.chatAfter);
   let pending = false;
   feed.scrollTop = feed.scrollHeight;
 
   const messageElement = message => {
     const item = document.createElement('article');
-    item.className = `chat-message ${Number(message.sender_id) === organizerId ? 'chat--left' : 'chat--right'}`;
+    item.className = `chat-message ${Number(message.sender_id) === viewerId ? 'chat--right' : 'chat--left'}`;
 
     const byline = document.createElement('div');
     byline.className = 'chat-byline';
     const author = document.createElement('strong');
     author.textContent = message.nickname;
     const date = document.createElement('time');
-    date.textContent = message.created_at;
+    date.textContent = message.created_at.split(' ')[1];
     byline.append(author, date);
 
     const content = document.createElement('p');
@@ -342,6 +445,14 @@
       for (const message of data.messages) {
         const id = Number(message.id);
         if (id <= after) continue;
+        const messageDay = message.created_at.split(' ')[0];
+        if (messageDay !== day) {
+          const label = document.createElement('p');
+          label.className = 'chat-day';
+          label.textContent = messageDay;
+          fragment.append(label);
+          day = messageDay;
+        }
         fragment.append(messageElement(message));
         after = id;
       }

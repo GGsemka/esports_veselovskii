@@ -1,34 +1,52 @@
 {% extends "base.html" %}
-{% from "_ui.html" import csrf, title_head, format_label, post_button, empty with context %}
+{% from "_ui.html" import csrf, format_label, post_button, empty, tournament_thumbnail with context %}
 {% block title %}Справочник игр{% endblock %}
 {% macro game_fields(game=none) %}
 <label class="field"><span>Название игры</span><input name="name" value="{{ game.name if game else '' }}" required maxlength="120"></label>
-<label class="field"><span>Тип участия</span><select name="format" required><option value="team"{% if game and game.format == 'team' %} selected{% endif %}>Командный</option><option value="solo"{% if game and game.format == 'solo' %} selected{% endif %}>Одиночный</option></select></label>
+<label class="field"><span>Тип участия</span><span class="workspace-select"><select name="format" required><option value="team"{% if game and game.format == 'team' %} selected{% endif %}>Командный</option><option value="solo"{% if game and game.format == 'solo' %} selected{% endif %}>Одиночный</option></select></span></label>
 <label class="field"><span>Минимум игроков</span><input name="team_size_min" type="number" required min="1" max="2147483647" value="{{ game.team_size_min if game else 1 }}"></label>
 <label class="field"><span>Максимум игроков</span><input name="team_size_max" type="number" required min="1" max="2147483647" value="{{ game.team_size_max if game else 1 }}"></label>
 {% endmacro %}
 {% block content %}
-<div class="wrap page">
-  {{ title_head('Справочник игр', 'Дисциплины, виды участия и размеры команд.') }}
-  <details class="panel admin-create">
-    <summary class="button button-secondary">Добавить игру</summary>
-    <form class="fields" method="post" action="{{ url_for('admin.create_game') }}" data-team-sizes>
-      {{ csrf() }}<div class="cols">{{ game_fields() }}</div>
-      <div><button class="button" type="submit">Добавить игру</button></div>
-    </form>
-  </details>
-  {% if games %}
-  <div class="table-scroll section"><table><thead><tr><th scope="col">Дисциплина</th><th scope="col">Тип участия</th><th scope="col">Минимум игроков</th><th scope="col">Максимум игроков</th><th scope="col">Действия</th></tr></thead>
-  <tbody>{% for game in games %}<tr>
-    <td><strong>{{ game.name }}</strong></td><td>{{ format_label(game.format) }}</td><td>{{ game.team_size_min }}</td><td>{{ game.team_size_max }}</td>
-    <td><details class="admin-edit">
-      <summary class="button button-secondary">Изменить</summary>
-      <form class="fields" method="post" action="{{ url_for('admin.update_game', game_id=game.id) }}" data-team-sizes>
-        {{ csrf() }}{{ game_fields(game) }}<button class="button" type="submit">Сохранить</button>
+<div class="wrap page workspace-page">
+  <div class="directory-heading">
+    <div class="page-head"><h1>Справочник игр</h1></div>
+    <details class="directory-create">
+      <summary class="button">Добавить игру</summary>
+      <section class="detail-section">
+        <h2>Новая игра</h2>
+        <form class="fields" method="post" action="{{ url_for('admin.create_game') }}" data-team-sizes>
+          {{ csrf() }}<div class="cols">{{ game_fields() }}</div>
+          <div><button class="button" type="submit">Добавить игру</button></div>
+        </form>
+      </section>
+    </details>
+  </div>
+  {% if selected %}
+  <div class="directory-grid">
+    <nav class="detail-section directory-list" aria-label="Дисциплины">
+      {% for game in games %}
+      <a href="{{ url_for('admin.games', game=game.id) }}"{% if game.id == selected.id %} aria-current="true"{% endif %}>
+        <div class="workspace-game-link">
+          {{ tournament_thumbnail({'game_name': game.name, 'banner': none}, game.id) }}
+          <div><strong>{{ game.name }}</strong>
+            <small>{{ format_label(game.format) }} · {{ game.team_size_min }}{% if game.team_size_min != game.team_size_max %}–{{ game.team_size_max }}{% endif %} {{ 'игрок' if game.team_size_max == 1 else 'игроков' }}</small>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </nav>
+    <section class="detail-section directory-editor">
+      <div class="workspace-toolbar"><h2>{{ selected.name }}</h2></div>
+      <form id="update-game" method="post" action="{{ url_for('admin.update_game', game_id=selected.id) }}" data-team-sizes>
+        {{ csrf() }}<div class="cols">{{ game_fields(selected) }}</div>
       </form>
-      {{ post_button(url_for('admin.delete_game', game_id=game.id), 'Удалить игру', 'button-danger', 'Удалить игру ' ~ game.name ~ '?') }}
-    </details></td>
-  </tr>{% endfor %}</tbody></table></div>
-  {% else %}<div class="section">{{ empty('В справочнике пока нет игр') }}</div>{% endif %}
+      <div class="directory-actions cluster">
+        <button class="button" type="submit" form="update-game">Сохранить</button>
+        {{ post_button(url_for('admin.delete_game', game_id=selected.id), 'Удалить игру', 'button-danger', 'Удалить игру ' ~ selected.name ~ '?') }}
+      </div>
+    </section>
+  </div>
+  {% else %}{{ empty('В справочнике пока нет игр') }}{% endif %}
 </div>
 {% endblock %}

@@ -1,29 +1,54 @@
 {% extends "base.html" %}
-{% from "_ui.html" import csrf, title_head with context %}
+{% from "_ui.html" import csrf, icon, title_head, image_field, status with context %}
 {% set t = tournament or {} %}
 {% set data = request.form if request.method == 'POST' else t %}
+{% set start = (data.start_date|default('', true)|string)[:10] %}
+{% set end = (data.end_date|default('', true)|string)[:10] %}
 {% block title %}{{ 'Редактирование турнира' if t.id else 'Новый турнир' }}{% endblock %}
 {% block content %}
-<div class="wrap page">
-  <div class="breadcrumb"><a href="/organizer/tournaments">Управление</a>{% if t.id %}<span>›</span><a href="/tournaments/{{ t.id }}">{{ t.title }}</a>{% endif %}</div>
-  {{ title_head('Редактирование турнира' if t.id else 'Новый турнир', 'Укажите дисциплину, правила и даты соревнования.') }}
-  <form class="panel fields form-card" method="post" enctype="multipart/form-data" data-date-range data-game-format>
-    {{ csrf() }}
-    <label class="field"><span>Название турнира</span><input name="title" value="{{ data.title|default('') }}" required minlength="5" maxlength="120"></label>
-    <label class="field"><span>Описание</span><textarea name="description" required minlength="30" maxlength="2000" rows="5">{{ data.description|default('') }}</textarea></label>
-    <label class="field"><span>Дисциплина</span><select name="game_id" required><option value="">Выберите игру</option>{% for game in games %}<option value="{{ game.id }}" data-format="{{ game.format }}" {% if game.id|string == data.game_id|default('')|string %}selected{% endif %}>{{ game.name }}</option>{% endfor %}</select></label>
-    <div class="cols">
-      <label class="field"><span>Формат сетки</span><select name="format" required><option value="single_elimination" {% if data.format == 'single_elimination' %}selected{% endif %}>На выбывание</option><option value="round_robin" {% if data.format == 'round_robin' %}selected{% endif %}>Круговой</option></select></label>
-      <label class="field"><span>Тип участия</span><select name="registration_type" required><option value="team" {% if data.registration_type == 'team' %}selected{% endif %}>Командный</option><option value="solo" {% if data.registration_type == 'solo' %}selected{% endif %}>Одиночный</option></select><small>Вид участия зависит от дисциплины.</small></label>
+<div class="wrap page workspace-page tournament-editor">
+  <div class="breadcrumb"><a href="{{ url_for('organizer.mine') }}">Управление</a>{% if t.id %}<span>›</span><a href="{{ url_for('public.detail', tournament_id=t.id) }}">{{ t.title }}</a>{% endif %}</div>
+  {{ title_head('Редактирование турнира' if t.id else 'Новый турнир') }}
+  <div class="editor-grid" data-entity-preview>
+    <form id="tournament-editor" class="panel fields" method="post" enctype="multipart/form-data" data-date-range data-game-format>
+      {{ csrf() }}
+      <label class="field"><span>Название турнира</span><input name="title" value="{{ data.title|default('') }}" required minlength="5" maxlength="120"></label>
+      <label class="field"><span>Описание</span><textarea name="description" required minlength="30" maxlength="2000" rows="4">{{ data.description|default('') }}</textarea></label>
+      <label class="field"><span>Дисциплина</span><span class="workspace-select"><select name="game_id" required><option value="">Выберите игру</option>{% for game in games %}<option value="{{ game.id }}" data-format="{{ game.format }}" {% if game.id|string == data.game_id|default('')|string %}selected{% endif %}>{{ game.name }}</option>{% endfor %}</select></span></label>
+      <div class="cols">
+        <label class="field"><span>Формат сетки</span><span class="workspace-select"><select name="format" required><option value="single_elimination" {% if data.format == 'single_elimination' %}selected{% endif %}>На выбывание</option><option value="round_robin" {% if data.format == 'round_robin' %}selected{% endif %}>Круговой</option></select></span></label>
+        <label class="field"><span>Тип участия</span><span class="workspace-select"><select name="registration_type" required><option value="team" {% if data.registration_type == 'team' %}selected{% endif %}>Командный</option><option value="solo" {% if data.registration_type == 'solo' %}selected{% endif %}>Одиночный</option></select></span><small>Тип участия зависит от дисциплины.</small></label>
+      </div>
+      <label class="field"><span>Лимит участников</span><input type="number" min="2" max="64" name="max_participants" value="{{ data.max_participants|default(8) }}" required></label>
+      <div class="cols">
+        <label class="field"><span>Начало</span><input type="date" name="start_date" value="{{ start }}" required></label>
+        <label class="field"><span>Окончание</span><input type="date" name="end_date" value="{{ end }}" required></label>
+      </div>
+      {% set upload_hint = 'Текущий баннер сохранится, пока вы не выберете новый.' if t.banner else 'Для публикации нужен баннер.' %}
+      {{ image_field('banner', 'Заменить баннер' if t.banner else 'Баннер', 'JPG, PNG или WebP, до 1 МБ. ' ~ upload_hint) }}
+    </form>
+    <div class="stack editor-preview-stack">
+      <aside class="detail-section editor-preview">
+        <h2>Предпросмотр карточки</h2>
+        <article class="card tournament-card">
+          <div class="tournament-cover cover-0" aria-hidden="true">
+            <span data-preview-placeholder{% if t.banner %} hidden{% endif %}>{{ icon('logo') }}</span>
+            <img class="tournament-poster" data-preview-image alt=""{% if t.banner %} src="{{ media_url(t.banner) }}"{% else %} hidden{% endif %}>
+          </div>
+          <div class="tournament-body">
+            <h3 data-preview-title>{{ data.title|default('Название турнира', true) }}</h3>
+            <div class="tournament-meta">
+              <span class="game-label" data-preview-game>{% for game in games if game.id|string == data.game_id|default('')|string %}{{ game.name }}{% else %}Дисциплина{% endfor %}</span>{{ status('draft', tournament=true) }}
+            </div>
+            <p class="tournament-dates" data-preview-dates>{% if start %}{{ start[8:10] }}.{{ start[5:7] }}.{{ start[:4] }}{% endif %}{% if end %}{% if start %} – {% endif %}{{ end[8:10] }}.{{ end[5:7] }}.{{ end[:4] }}{% endif %}{% if not start and not end %}Даты турнира{% endif %}</p>
+          </div>
+        </article>
+      </aside>
+      <div class="detail-section cluster" role="group" aria-label="Действия с турниром">
+        <button class="button" type="submit" form="tournament-editor">{{ 'Сохранить изменения' if t.id else 'Создать черновик' }}</button>
+        <a class="button button-ghost" href="{{ url_for('public.detail', tournament_id=t.id) if t.id else url_for('organizer.mine') }}">Отмена</a>
+      </div>
     </div>
-    <label class="field"><span>Лимит участников</span><input type="number" min="2" max="64" name="max_participants" value="{{ data.max_participants|default(8) }}" required></label>
-    <div class="cols">
-      <label class="field"><span>Начало</span><input type="date" name="start_date" value="{{ (data.start_date|default('', true)|string)[:10] }}" required></label>
-      <label class="field"><span>Окончание</span><input type="date" name="end_date" value="{{ (data.end_date|default('', true)|string)[:10] }}" required></label>
-    </div>
-    <label class="field"><span>Баннер</span><input type="file" name="banner" accept=".jpg,.jpeg,.png,.webp" data-image-file><small>JPG, PNG или WebP, до 1 МБ. Для публикации нужен баннер.</small></label>
-    {% if t.banner %}<img class="banner-preview" src="{{ media_url(t.banner) }}" alt="Текущий баннер">{% endif %}
-    <div class="cluster"><button class="button" type="submit">{{ 'Сохранить' if t.id else 'Создать черновик' }}</button><a class="button button-ghost" href="{{ '/tournaments/' ~ t.id if t.id else '/organizer/tournaments' }}">Отмена</a></div>
-  </form>
+  </div>
 </div>
 {% endblock %}

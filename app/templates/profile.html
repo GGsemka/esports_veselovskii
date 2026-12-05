@@ -1,17 +1,23 @@
 {% extends "base.html" %}
-{% from "_ui.html" import csrf, title_head, form_error, field_feedback_attrs, field_error with context %}
+{% from "_ui.html" import csrf, form_error, field_feedback_attrs, field_error with context %}
 {% block title %}Профиль{% endblock %}
 {% block content %}
-<div class="wrap page">
-  {{ title_head('Профиль игрока') }}
-  <form method="post" class="panel fields form-card" data-password-match>
+<div class="wrap page workspace-page">
+  <section class="account-panel profile-panel" aria-labelledby="profile-title">
+  <h1 id="profile-title">Профиль игрока</h1>
+  <form method="post" class="fields" data-password-match>
     {{ csrf() }}
     {{ form_error(errors) }}
+    <fieldset class="profile-fields"><legend>Данные аккаунта</legend><div class="fields">
     <label class="field"><span id="nickname-label">Никнейм</span><input name="nickname" value="{{ form.nickname|default(g.user.nickname) }}" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required {{ field_feedback_attrs('nickname', errors) }}>{{ field_error('nickname', errors) }}</label>
     <label class="field"><span id="email-label">Электронная почта</span><input name="email" type="email" value="{{ form.email|default(g.user.email) }}" autocomplete="email" maxlength="120" required {{ field_feedback_attrs('email', errors) }}>{{ field_error('email', errors) }}</label>
+    </div></fieldset>
+    <fieldset class="profile-fields profile-password"><legend>Смена пароля</legend><div class="fields">
     <label class="field"><span id="password-label">Новый пароль</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="1024" {{ field_feedback_attrs('password', errors, hint=true) }}><small id="password-hint">Оставьте поле пустым, если пароль менять не нужно.</small>{{ field_error('password', errors) }}</label>
     <label class="field"><span id="confirm-label">Подтвердите новый пароль</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="1024" {{ field_feedback_attrs('confirm', errors) }}>{{ field_error('confirm', errors) }}</label>
-    <div><button class="button" type="submit">Сохранить изменения</button></div>
+    </div></fieldset>
+    <button class="button account-submit" type="submit">Сохранить изменения</button>
   </form>
+  </section>
 </div>
 {% endblock %}

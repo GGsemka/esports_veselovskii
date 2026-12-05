@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block content %}
+<div class="account-entry">
+  <section class="account-panel" aria-labelledby="account-title">
+    {% block account_content %}{% endblock %}
+  </section>
+  <div class="wrap game-logo-band" data-logo-band>
+    <div class="game-logo-window">
+      <div class="game-logo-track">
+        {% set logos = [('cs2.svg','Counter-Strike 2'), ('valorant.svg','VALORANT'), ('dota.png','Dota 2'), ('lol.svg','League of Legends'), ('overwatch.svg','Overwatch 2'), ('fc.svg','EA SPORTS FC')] %}
+        {% for index in range(3) %}
+        <div class="game-logo-group"{% if index %} aria-hidden="true"{% endif %}>
+          {% for file, label in logos %}<img class="game-logo-{{ file.split('.')[0] }}" src="{{ url_for('static', filename='game-logos/' ~ file) }}" alt="{{ label if not index else '' }}">{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <button class="button button-ghost icon-button logo-pause" type="button" data-logo-pause aria-label="Приостановить движение логотипов" title="Приостановить движение логотипов" hidden>{{ icon('pause') }}{{ icon('play') }}</button>
+  </div>
+</div>
+{% endblock %}

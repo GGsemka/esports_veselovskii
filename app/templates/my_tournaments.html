@@ -1,22 +1,18 @@
 {% extends "base.html" %}
-{% from "_ui.html" import title_head, status, empty with context %}
+{% from "_ui.html" import title_head, empty, tournament_card, icon_link with context %}
 {% block title %}Мои турниры{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap page workspace-page">
   {% call title_head('Мои турниры', 'Личные заявки и заявки вашей команды.') %}<a class="button button-secondary" href="{{ url_for('public.index', _anchor='tournaments') }}">Найти турнир</a>{% endcall %}
   {% if tournaments %}
-  <div class="cards">{% for t in tournaments %}
-    <article class="card">
-      <span class="game-label">{{ t.game_name }}</span>
-      <h3>{% if t.status == 'cancelled' %}{{ t.title }}{% else %}<a href="/tournaments/{{ t.id }}">{{ t.title }}</a>{% endif %}</h3>
-      <div class="stack quiet"><div class="cluster">Турнир {{ status(t.status, tournament=true) }}</div><div class="cluster">Заявка {{ status(t.registration_status) }}</div></div>
-      {% if t.rejection_reason %}<p class="quiet">{{ t.rejection_reason }}</p>{% endif %}
-      <div class="card-foot">
-        {% if t.status != 'cancelled' %}<a class="text-link quiet" href="/tournaments/{{ t.id }}">Подробнее</a>{% endif %}
-        {% if t.thread_id %}<a class="button button-secondary" href="{{ url_for('chat.thread', thread_id=t.thread_id) }}">Чат</a>{% endif %}
-      </div>
-    </article>
-  {% endfor %}</div>
+  <div class="cards tournament-cards">
+    {% for t in tournaments %}
+      {% set detail_url = url_for('public.detail', tournament_id=t.id) if t.status != 'cancelled' else none %}
+      {% call tournament_card(t, detail_url, loop.index, registration=true, has_actions=t.thread_id) %}
+        {% if t.thread_id %}{{ icon_link(url_for('chat.thread', thread_id=t.thread_id), 'chat', 'Чат · ' ~ t.title) }}{% endif %}
+      {% endcall %}
+    {% endfor %}
+  </div>
   {% else %}{{ empty('Вы пока не участвуете в турнирах', 'Подайте заявку из карточки соревнования.') }}{% endif %}
 </div>
 {% endblock %}

@@ -155,7 +155,7 @@ def test_solo_tournament_from_draft_to_public_history(app, client):
         db.execute("UPDATE matches SET scheduled_at='2000-01-01 00:00:00' WHERE id=%s", (match["id"],))
         overdue = players["Alphaplayer"].get("/my/matches").get_data(as_text=True)
         assert "Предстоящих матчей пока нет" in overdue
-        assert re.search(r"Ожидают результата.*01\.01\.2000.*Запланирован", overdue, re.DOTALL)
+        assert re.search(r"Ожидают результата.*01\.01\.2000.*Ожидает результата", overdue, re.DOTALL)
         db.execute("UPDATE matches SET scheduled_at=%s WHERE id=%s", (match["scheduled_at"], match["id"]))
         assert b"Arena Invitational" in players["Alphaplayer"].get("/my/tournaments").data
         assert b"Arena Invitational" not in players["Gammaplayer"].get("/my/matches").data

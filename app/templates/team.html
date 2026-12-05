@@ -2,23 +2,28 @@
 {% from "_ui.html" import csrf, title_head, icon, role_label, post_button with context %}
 {% block title %}Команда{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap page workspace-page">
   {% if team %}
   {% call title_head(team.name, team.game_name) %}
     <div class="avatar">{% if team.logo %}<img class="avatar" src="{{ media_url(team.logo) }}" alt="Логотип команды">{% else %}{{ icon('logo') }}{% endif %}</div>
   {% endcall %}
-  <div class="detail-grid">
-    <section aria-labelledby="roster" class="stack">
-      <h2 id="roster">Состав команды</h2>
-      <div class="table-scroll"><table><thead><tr><th scope="col">Игрок</th><th scope="col">Роль</th>{% if g.user.id == team.captain_id %}<th scope="col">Действия</th>{% endif %}</tr></thead>
-      <tbody>{% for member in members %}<tr><td>{{ member.nickname }}</td><td>{{ role_label(member.role) }}</td>
+  <div class="detail-competition team-roster">
+    <section aria-labelledby="roster" class="detail-section">
+      <div class="section-head"><h2 id="roster">Состав команды</h2></div>
+      <div class="table-scroll" role="region" aria-label="Состав команды" tabindex="0"><table><thead><tr><th scope="col">Игрок</th><th scope="col">Роль</th>{% if g.user.id == team.captain_id %}<th scope="col">Действия</th>{% endif %}</tr></thead>
+      <tbody>{% for member in members %}<tr><td><strong>{{ member.nickname }}</strong></td><td><span class="badge{% if member.role == 'captain' %} role-captain{% endif %}">{{ role_label(member.role) }}</span></td>
         {% if g.user.id == team.captain_id %}<td>{% if member.role != 'captain' %}{{ post_button(url_for('teams.remove_member', team_id=team.id, user_id=member.id), 'Исключить', 'button-danger', 'Исключить игрока из команды?') }}{% else %}—{% endif %}</td>{% endif %}
       </tr>{% endfor %}</tbody></table></div>
     </section>
-    <aside class="panel stack">
-      <h3>Размер состава</h3><p class="muted quiet">{{ members|length }} из {{ team.team_size_max }} игроков. Для участия нужно минимум {{ team.team_size_min }}.</p>
+    <aside class="detail-section">
+      <div class="section-head"><h2>Размер состава</h2></div>
+      <div class="detail-capacity">
+        <p><strong>{{ members|length }} из {{ team.team_size_max }}</strong> игроков</p>
+        <progress value="{{ members|length }}" max="{{ team.team_size_max }}" aria-label="Заполнение состава"></progress>
+        <p>Для участия нужно минимум {{ team.team_size_min }} игроков.</p>
+      </div>
       {% if g.user.id == team.captain_id and members|length < team.team_size_max %}
-      <form action="{{ url_for('teams.add_member', team_id=team.id) }}" method="post" class="fields">
+      <form action="{{ url_for('teams.add_member', team_id=team.id) }}" method="post" class="fields team-add">
         {{ csrf() }}<label class="field"><span>Никнейм игрока</span><input name="nickname" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Player_01"></label>
         <button class="button" type="submit">Добавить в состав</button>
       </form>
