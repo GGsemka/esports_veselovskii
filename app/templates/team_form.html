@@ -1,17 +1,33 @@
 {% extends "base.html" %}
-{% from "_ui.html" import csrf, title_head with context %}
+{% from "_ui.html" import csrf, icon, image_field with context %}
 {% block title %}Новая команда{% endblock %}
 {% block content %}
-<div class="wrap page">
-  {{ title_head('Новая команда', 'После создания вы станете капитаном и сможете добавлять игроков в состав.') }}
-  <form class="panel fields form-card" method="post" enctype="multipart/form-data">
-    {{ csrf() }}
-    <label class="field"><span>Название команды</span><input name="name" value="{{ form.name|default('') }}" required maxlength="120"></label>
-    <label class="field"><span>Дисциплина</span><select name="game_id" required><option value="">Выберите игру</option>
-      {% for game in games %}<option value="{{ game.id }}"{% if form.game_id|default('')|string == game.id|string %} selected{% endif %}>{{ game.name }}{% if game.team_size_min is defined %} ({{ game.team_size_min }}–{{ game.team_size_max }} игроков){% endif %}</option>{% endfor %}
-    </select></label>
-    <label class="field"><span>Логотип</span><input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" data-image-file><small>JPG, PNG или WebP, до 1 МБ.</small></label>
-    <div class="cluster"><button class="button" type="submit">Создать команду</button><a class="button button-ghost" href="/team">Отмена</a></div>
-  </form>
+<div class="wrap page workspace-page">
+  <div class="team-create" data-entity-preview>
+    <section class="account-panel" aria-labelledby="team-create-title">
+      <h1 id="team-create-title">Новая команда</h1>
+      <p class="team-create-intro muted">После создания вы станете капитаном и сможете добавлять игроков в состав.</p>
+      <form class="fields" method="post" enctype="multipart/form-data">
+        {{ csrf() }}
+        <label class="field"><span>Название команды</span><input name="name" value="{{ form.name|default('') }}" required maxlength="120"></label>
+        <label class="field"><span>Дисциплина</span><span class="workspace-select"><select name="game_id" required><option value="">Выберите игру</option>
+          {% for game in games %}
+            {% set size = game.team_size_min if game.team_size_min == game.team_size_max else game.team_size_min ~ '–' ~ game.team_size_max %}
+            <option value="{{ game.id }}" data-preview-game-name="{{ game.name }}" data-preview-size="{{ size }} игроков"{% if form.game_id|default('')|string == game.id|string %} selected{% endif %}>{{ game.name }} ({{ size }} игроков)</option>
+          {% endfor %}
+        </select></span></label>
+        {{ image_field('logo', 'Логотип (необязательно)', 'JPG, PNG или WebP, до 1 МБ.') }}
+        <button class="button account-submit" type="submit">Создать команду</button>
+        <a class="button button-ghost team-create-cancel" href="{{ url_for('teams.team') }}">Отмена</a>
+      </form>
+    </section>
+    <aside class="detail-section team-create-preview" aria-label="Предпросмотр команды">
+      <div class="avatar" aria-hidden="true"><span data-preview-placeholder>{{ icon('logo') }}</span><img data-preview-image alt="" hidden></div>
+      <div>
+        <h2 data-preview-title>Название команды</h2>
+        <div class="tournament-meta"><span class="game-label" data-preview-game>Дисциплина</span><span class="badge" data-preview-size hidden></span></div>
+      </div>
+    </aside>
+  </div>
 </div>
 {% endblock %}

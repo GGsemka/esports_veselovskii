@@ -151,3 +151,13 @@ aria-labelledby="{{ field }}-label"{% if errors.get(field) %} aria-invalid="true
     {{ icon('eye') }}{{ icon('eye-off') }}
   </button>
 {% endmacro %}
+
+{% macro image_field(name, label, hint) %}
+  <label class="field"><span>{{ label }}</span>
+    <span class="file-control">
+      <input type="file" name="{{ name }}" accept=".jpg,.jpeg,.png,.webp" data-image-file aria-describedby="{{ name }}-hint">
+      <span class="button button-secondary" aria-hidden="true">Выбрать файл</span><span class="file-name" data-file-name aria-hidden="true">Файл не выбран</span>
+    </span>
+    <small id="{{ name }}-hint">{{ hint }}</small>
+  </label>
+{% endmacro %}

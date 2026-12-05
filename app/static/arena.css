@@ -1020,6 +1020,40 @@ a.workspace-game-link:hover { color: var(--accent); }
   --button-hover-fill: var(--danger-control-hover);
   --button-hover-outline: var(--danger-control-ink);
 }
+.workspace-select { position: relative; display: block; min-width: 0; color: var(--muted); }
+.workspace-select select { appearance: none; padding-inline-end: 38px; box-shadow: none; cursor: pointer; }
+.workspace-select::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 16px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.workspace-page .cols > .field { align-content: start; }
+.file-control { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.file-control:not([data-file-enhanced]) > :not(input) { display: none; }
+.file-control[data-file-enhanced] {
+  min-height: 44px;
+  padding: 5px;
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--bg);
+}
+.file-control[data-file-enhanced] input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-control[data-file-enhanced]:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.file-control .button { min-height: 36px; }
+.file-name { color: var(--muted); font-size: .82rem; font-weight: 450; overflow-wrap: anywhere; }
+.workspace-context-head { display: grid; gap: 9px; margin-block-end: 19px; }
+.workspace-context-head h1 { font-size: clamp(2.15rem, 3.2vw, 2.8rem); }
+.workspace-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 7px 12px; margin-block-end: 12px;
+}
 .profile-panel { width: min(100%, 520px); }
 .profile-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 .profile-fields legend { margin-block-end: 12px; padding: 0; font-size: 1.05rem; font-weight: 750; }
@@ -1049,6 +1083,32 @@ a.workspace-game-link:hover { color: var(--accent); }
 .own-match-section td { overflow-wrap: anywhere; }
 .personal-match-score { font: 750 1rem/1.3 var(--heading); font-variant-numeric: tabular-nums; }
 
+.team-roster .role-captain, .admin-role.role-organizer {
+  color: var(--captain-ink); background: var(--captain-fill); border: 1px solid var(--captain-line); border-radius: 999px;
+}
+.team-roster .button-danger { white-space: nowrap; }
+.team-roster .table-scroll { border-radius: var(--button-radius); }
+.team-add { margin-block-start: 17px; }
+.team-create { width: min(100%, 520px); display: grid; gap: 14px; margin-inline: auto; }
+.team-create .account-panel { width: 100%; }
+.team-create-intro { text-align: center; margin-block: -10px 20px; }
+.team-create-cancel { justify-self: center; min-height: 44px; }
+.team-create-preview { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding-inline: clamp(20px, 3vw, 32px); }
+.team-create-preview .avatar { overflow: hidden; }
+.team-create-preview img { width: 100%; height: 100%; object-fit: cover; }
+.team-create-preview h2 { font-size: 1.1rem; margin-block-end: 6px; overflow-wrap: anywhere; }
+
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.editor-preview-stack { gap: 12px; min-width: 0; }
+.editor-preview h2 { margin-block-end: 12px; }
+.editor-preview .tournament-card { background: var(--page-bg, var(--bg)); }
+.editor-preview .tournament-dates { margin-block-start: auto; }
+
+@media (max-width: 760px) {
+  .editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .team-roster :is(td, th) { padding-inline: 8px; }
+  .team-roster .button-danger { padding-inline: 7px; }
+}
 @media (max-width: 600px) {
   .account-entry { padding-block-start: 26px; }
   .game-logo-band { margin-block-start: 72px; min-height: 70px; }

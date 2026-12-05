@@ -297,6 +297,61 @@
     });
   }
 
+  for (const input of document.querySelectorAll('.file-control input[type=file]')) {
+    const control = input.closest('.file-control');
+    const filename = control.querySelector('[data-file-name]');
+    const refresh = () => { filename.textContent = input.files[0]?.name || 'Файл не выбран'; };
+    control.dataset.fileEnhanced = '';
+    input.addEventListener('change', refresh);
+    refresh();
+  }
+
+  for (const group of document.querySelectorAll('[data-entity-preview]')) {
+    const form = group.querySelector('form');
+    const name = form.elements.namedItem('title') || form.elements.namedItem('name');
+    const discipline = form.elements.namedItem('game_id');
+    const start = form.elements.namedItem('start_date');
+    const end = form.elements.namedItem('end_date');
+    const file = form.querySelector('input[type=file]');
+    const title = group.querySelector('[data-preview-title]');
+    const game = group.querySelector('[data-preview-game]');
+    const size = group.querySelector('[data-preview-size]');
+    const dates = group.querySelector('[data-preview-dates]');
+    const picture = group.querySelector('[data-preview-image]');
+    const placeholder = group.querySelector('[data-preview-placeholder]');
+    const savedPicture = picture.getAttribute('src');
+    const titlePlaceholder = start ? 'Название турнира' : 'Название команды';
+    let previewUrl;
+
+    const refresh = () => {
+      const option = discipline.selectedOptions[0];
+      title.textContent = name.value.trim() || titlePlaceholder;
+      game.textContent = option.value ? (option.dataset.previewGameName || option.textContent) : 'Дисциплина';
+      if (size) {
+        size.textContent = option.dataset.previewSize || '';
+        size.hidden = !option.dataset.previewSize;
+      }
+      if (dates) {
+        const period = [start.value, end.value].filter(Boolean).map(value => value.split('-').reverse().join('.'));
+        dates.textContent = period.join(' – ') || 'Даты турнира';
+      }
+    };
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    refresh();
+
+    file.addEventListener('change', () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const upload = file.files[0];
+      previewUrl = upload && file.validity.valid ? URL.createObjectURL(upload) : null;
+      const src = previewUrl || savedPicture;
+      if (src) picture.src = src;
+      else picture.removeAttribute('src');
+      picture.hidden = !src;
+      placeholder.hidden = Boolean(src);
+    });
+  }
+
   const tree = document.querySelector('[data-bracket-tree]');
   if (tree && typeof ResizeObserver !== 'undefined') {
     const wires = tree.querySelector('.bracket-wires');
