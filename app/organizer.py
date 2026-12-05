@@ -273,13 +273,16 @@ def withdraw(registration_id):
 @role_required("organizer")
 def registrations(tournament_id):
     tournament = owned(tournament_id)
+    game = db.one("SELECT name FROM games WHERE id=%s", (tournament["game_id"],))
     rows = db.all(
         """SELECT r.*,COALESCE(tm.name,u.nickname) AS name FROM registrations r
                      LEFT JOIN teams tm ON r.team_id=tm.id LEFT JOIN users u ON u.id=r.user_id
                      WHERE r.tournament_id=%s ORDER BY r.status='pending' DESC,r.id DESC""",
         (tournament_id,),
     )
-    return render_template("registrations.html", tournament=tournament, registrations=rows)
+    return render_template(
+        "registrations.html", tournament=tournament, game_name=game["name"], registrations=rows
+    )
 
 
 def moderate(registration_id, approve):

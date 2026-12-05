@@ -1,18 +1,32 @@
 {% extends "base.html" %}
-{% from "_ui.html" import title_head, datetime, empty, icon with context %}
+{% from "_ui.html" import datetime, empty, icon, status with context %}
 {% block title %}Чаты · {{ tournament.title }}{% endblock %}
 {% block content %}
-<div class="wrap page">
-  <div class="breadcrumb"><a href="/organizer/tournaments">Управление</a><span>›</span><a href="/tournaments/{{ tournament.id }}">{{ tournament.title }}</a></div>
-  {{ title_head('Чаты с участниками', tournament.title) }}
-  {% if threads %}
-  <div class="panel conversation-list">
-    {% for thread in threads %}
-    <a class="conversation" href="{{ url_for('chat.thread', thread_id=thread.id) }}">
-      <div><h3>{{ thread.participant_name }}</h3><p class="muted quiet">{{ thread.last_text|truncate(100) if thread.last_text else 'Сообщений пока нет' }}</p></div>
-      <div class="cluster"><time class="muted quiet">{{ datetime(thread.last_at) }}</time>{{ icon('arrow') }}</div>
-    </a>
-    {% endfor %}
+<div class="wrap page workspace-page">
+  <div class="breadcrumb"><a href="{{ url_for('organizer.mine') }}">Управление</a><span>›</span><a href="{{ url_for('public.detail', tournament_id=tournament.id) }}">{{ tournament.title }}</a></div>
+  <div class="workspace-context-head"><h1>Чаты с участниками</h1>
+    <div class="tournament-meta"><span class="game-label">{{ tournament.game_name }}</span>{{ status(tournament.status, tournament=true) }}</div>
+  </div>
+  {% if selected %}
+  <div class="directory-grid thread-directory">
+    <nav class="detail-section directory-list" aria-label="Диалоги">
+      {% for thread in threads %}
+        <a href="{{ url_for('chat.threads', tournament_id=tournament.id, thread=thread.id) }}"{% if thread.id == selected.id %} aria-current="true"{% endif %}>
+          <div><strong>{{ thread.participant_name }}</strong><small>{{ thread.last_text|truncate(100) if thread.last_text else 'Сообщений пока нет' }}</small></div>
+        </a>
+      {% endfor %}
+    </nav>
+    <section class="detail-section">
+      <div class="workspace-toolbar"><h2>{{ selected.participant_name }}</h2>{% if selected.last_at %}<time class="quiet muted">{{ datetime(selected.last_at) }}</time>{% endif %}</div>
+      <div class="thread-preview-log">
+        {% for message in preview %}
+          <article class="chat-message {{ 'chat--right' if message.sender_id == g.user.id else 'chat--left' }}">
+            <div class="chat-byline"><strong>{{ message.nickname }}</strong></div><p>{{ message.text|truncate(300) }}</p>
+          </article>
+        {% else %}<p class="quiet muted">Сообщений пока нет</p>{% endfor %}
+      </div>
+      <a class="button button-secondary" href="{{ url_for('chat.thread', thread_id=selected.id) }}">{{ icon('chat') }}Открыть чат</a>
+    </section>
   </div>
   {% else %}{{ empty('Чатов пока нет', 'Переписка станет доступна после подачи заявок.') }}{% endif %}
 </div>

@@ -1,31 +1,52 @@
 {% extends "base.html" %}
-{% from "_ui.html" import title_head, datetime, csrf with context %}
+{% from "_ui.html" import title_head, datetime, csrf, date, icon, status, tournament_thumbnail with context %}
 {% block title %}Чат · {{ thread.title }}{% endblock %}
 {% block content %}
-<div class="wrap page chat-page">
-  <div class="breadcrumb"><a href="/tournaments/{{ thread.tournament_id }}">{{ thread.title }}</a>{% if g.user.id == thread.organizer_id %}<span>›</span><a href="/tournaments/{{ thread.tournament_id }}/chats">Чаты</a>{% endif %}</div>
-  {{ title_head(thread.participant_name if g.user.id == thread.organizer_id else 'Чат с организатором', thread.title) }}
-  <div class="panel stack">
-    <div class="two-actions">
-      <span class="muted quiet"><i class="signal-dot" aria-hidden="true"></i> Переписка по турниру</span>
-      <a class="text-link quiet" href="{{ url_for('chat.thread', thread_id=thread.id) }}">Обновить</a>
-    </div>
-    <div class="chat-log" role="log" aria-label="История сообщений" aria-live="polite" aria-relevant="additions"
-      data-chat-feed="{{ url_for('chat.messages', thread_id=thread.id) }}"
-      data-organizer-user="{{ thread.organizer_id }}"
-      data-chat-after="{{ messages[-1].id if messages else 0 }}">
-      {% if not messages %}<p class="muted quiet chat-empty">Сообщений пока нет. Напишите первое.</p>{% endif %}
-      {% for message in messages %}
-      <article class="chat-message {{ 'chat--left' if message.sender_id == thread.organizer_id else 'chat--right' }}">
-        <div class="chat-byline"><strong>{{ message.nickname }}</strong><time>{{ datetime(message.created_at) }}</time></div>
-        <p>{{ message.text }}</p>
-      </article>
-      {% endfor %}
-    </div>
-    <form method="post" class="chat-form">
-      {{ csrf() }}<label class="field"><span>Сообщение</span><textarea name="text" maxlength="2000" rows="3" required placeholder="Напишите сообщение"></textarea></label>
-      <button class="button" type="submit">Отправить</button>
-    </form>
+{% set organizer = g.user.id == thread.organizer_id %}
+{% set tournament_url = url_for('public.detail', tournament_id=thread.tournament_id) %}
+<div class="wrap page workspace-page">
+  <div class="breadcrumb"><a href="{{ tournament_url }}">{{ thread.title }}</a>{% if organizer %}<span>›</span><a href="{{ url_for('chat.threads', tournament_id=thread.tournament_id, thread=thread.id) }}">Чаты</a>{% endif %}</div>
+  {{ title_head('Переписка по заявке') }}
+  <div class="detail-competition workspace-chat-layout">
+    <section class="detail-section workspace-conversation">
+      <div class="workspace-toolbar">
+        <div><h2>{{ thread.participant_name if organizer else thread.organizer_name }}</h2><p class="muted quiet">{{ 'Участник турнира' if organizer else 'Организатор турнира' }}</p></div>
+        <a class="button button-secondary icon-button" data-refresh-chat href="{{ url_for('chat.thread', thread_id=thread.id) }}" title="Обновить сообщения" aria-label="Обновить сообщения">{{ icon('refresh') }}</a>
+      </div>
+      <div class="chat-log" role="log" aria-label="История сообщений" aria-live="polite" aria-relevant="additions"
+        data-chat-feed="{{ url_for('chat.messages', thread_id=thread.id) }}"
+        data-viewer-id="{{ g.user.id }}" data-chat-after="{{ messages[-1].id if messages else 0 }}"
+        data-chat-day="{{ messages[-1].created_at.strftime('%d.%m.%Y') if messages else '' }}">
+        {% if not messages %}<p class="muted quiet chat-empty">Сообщений пока нет. Напишите первое.</p>{% endif %}
+        {% set previous = namespace(day=none) %}
+        {% for message in messages %}
+          {% set day = message.created_at.date() %}
+          {% if day != previous.day %}
+            <p class="chat-day">{{ date(day) }}</p>
+            {% set previous.day = day %}
+          {% endif %}
+          <article class="chat-message {{ 'chat--right' if message.sender_id == g.user.id else 'chat--left' }}">
+            <div class="chat-byline"><strong>{{ message.nickname }}</strong><time datetime="{{ message.created_at.isoformat() }}">{{ message.created_at.strftime('%H:%M') }}</time></div>
+            <p>{{ message.text }}</p>
+          </article>
+        {% endfor %}
+      </div>
+      <form method="post" class="chat-form">
+        {{ csrf() }}<label class="field"><span>Сообщение</span><textarea name="text" maxlength="2000" rows="2" required placeholder="Напишите сообщение"></textarea></label>
+        <button class="button" type="submit">{{ icon('send') }}Отправить</button>
+      </form>
+    </section>
+    <aside class="detail-section conversation-tournament">
+      <h2>Турнир</h2>
+      <div class="workspace-game-link">
+        {{ tournament_thumbnail(thread, thread.game_id) }}
+        <div><h3><a href="{{ tournament_url }}">{{ thread.title }}</a></h3>
+          <div class="tournament-meta"><span class="game-label">{{ thread.game_name }}</span>{{ status(thread.status, tournament=true) }}</div>
+          <p class="tournament-dates">{{ date(thread.start_date) }} – {{ date(thread.end_date) }}</p>
+        </div>
+      </div>
+      {% if organizer %}<a class="button button-secondary" href="{{ url_for('chat.threads', tournament_id=thread.tournament_id, thread=thread.id) }}">Все чаты турнира</a>{% endif %}
+    </aside>
   </div>
 </div>
 {% endblock %}

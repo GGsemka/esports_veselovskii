@@ -1,30 +1,36 @@
 {% extends "base.html" %}
-{% from "_ui.html" import title_head, status, datetime, empty, csrf, post_button with context %}
+{% from "_ui.html" import registration_badge, status, datetime, empty, csrf, post_button with context %}
 {% block title %}Заявки · {{ tournament.title }}{% endblock %}
 {% block content %}
-<div class="wrap page">
-  <div class="breadcrumb"><a href="/organizer/tournaments">Управление</a><span>›</span><a href="/tournaments/{{ tournament.id }}">{{ tournament.title }}</a></div>
-  {{ title_head('Заявки на участие', tournament.title) }}
+<div class="wrap page workspace-page">
+  <div class="breadcrumb"><a href="{{ url_for('organizer.mine') }}">Управление</a><span>›</span><a href="{{ url_for('public.detail', tournament_id=tournament.id) }}">{{ tournament.title }}</a></div>
+  <div class="workspace-context-head"><h1>Заявки на участие</h1>
+    <div class="tournament-meta"><span class="game-label">{{ game_name }}</span>{{ status(tournament.status, tournament=true) }}</div>
+  </div>
   {% if registrations %}
-  <div class="cards">
+  <div class="application-list">
     {% for item in registrations %}
-    <article class="card">
-      <div class="cluster">{{ status(item.status) }}<span class="quiet muted">{{ datetime(item.created_at) }}</span></div>
-      <h3>{{ item.name }}</h3>
-      {% if item.rejection_reason %}<p>{{ item.rejection_reason }}</p>{% endif %}
+    <article class="application-row">
+      <div class="application-name"><h2>{{ item.name }}</h2><p class="quiet muted">{{ datetime(item.created_at) }}</p></div>
+      <div>{{ registration_badge(item.status) }}</div>
       {% if item.status == 'pending' and tournament.status == 'published' %}
-      {{ post_button('/registrations/' ~ item.id ~ '/approve', 'Одобрить') }}
-      <details class="result-switch"><summary class="button button-danger">Отклонить заявку</summary>
-        <form class="fields" method="post" action="/registrations/{{ item.id }}/reject">
+      <div class="application-actions">
+        {{ post_button(url_for('organizer.approve', registration_id=item.id), 'Одобрить') }}
+        <button class="button button-danger" type="button" data-disclose aria-expanded="false" aria-controls="reject-{{ item.id }}" hidden>Отклонить</button>
+      </div>
+      <details class="application-reject" id="reject-{{ item.id }}">
+        <summary class="button button-danger">Отклонить заявку</summary>
+        <form class="fields" method="post" action="{{ url_for('organizer.reject', registration_id=item.id) }}">
           {{ csrf() }}
-          <label class="field"><span>Причина отказа</span><textarea name="rejection_reason" minlength="5" maxlength="255" required rows="3"></textarea></label>
+          <label class="field"><span>Причина отказа</span><textarea name="rejection_reason" minlength="5" maxlength="255" required rows="2"></textarea></label>
           <div><button class="button button-danger" type="submit">Отклонить заявку</button></div>
         </form>
       </details>
       {% endif %}
+      {% if item.rejection_reason %}<p class="application-reason quiet muted">{{ item.rejection_reason }}</p>{% endif %}
     </article>
     {% endfor %}
   </div>
-  {% else %}{{ empty('Нет заявок на рассмотрении') }}{% endif %}
+  {% else %}{{ empty('Нет заявок на участие') }}{% endif %}
 </div>
 {% endblock %}

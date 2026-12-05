@@ -352,6 +352,28 @@
     });
   }
 
+  for (const list of document.querySelectorAll('.directory-list')) {
+    const current = list.querySelector('[aria-current]');
+    if (!current) continue;
+    const viewport = list.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.bottom > viewport.bottom) list.scrollTop += item.bottom - viewport.bottom + 10;
+  }
+
+  for (const button of document.querySelectorAll('[data-disclose]')) {
+    const details = document.getElementById(button.getAttribute('aria-controls'));
+    details.querySelector('summary').hidden = true;
+    details.hidden = true;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = details.hidden;
+      details.hidden = !open;
+      details.open = open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) details.querySelector('textarea').focus();
+    });
+  }
+
   const tree = document.querySelector('[data-bracket-tree]');
   if (tree && typeof ResizeObserver !== 'undefined') {
     const wires = tree.querySelector('.bracket-wires');
@@ -383,21 +405,22 @@
   const feed = document.querySelector('[data-chat-feed]');
   if (!feed) return;
 
-  const organizerId = Number(feed.dataset.organizerUser);
+  const viewerId = Number(feed.dataset.viewerId);
+  let day = feed.dataset.chatDay;
   let after = Number(feed.dataset.chatAfter);
   let pending = false;
   feed.scrollTop = feed.scrollHeight;
 
   const messageElement = message => {
     const item = document.createElement('article');
-    item.className = `chat-message ${Number(message.sender_id) === organizerId ? 'chat--left' : 'chat--right'}`;
+    item.className = `chat-message ${Number(message.sender_id) === viewerId ? 'chat--right' : 'chat--left'}`;
 
     const byline = document.createElement('div');
     byline.className = 'chat-byline';
     const author = document.createElement('strong');
     author.textContent = message.nickname;
     const date = document.createElement('time');
-    date.textContent = message.created_at;
+    date.textContent = message.created_at.split(' ')[1];
     byline.append(author, date);
 
     const content = document.createElement('p');
@@ -422,6 +445,14 @@
       for (const message of data.messages) {
         const id = Number(message.id);
         if (id <= after) continue;
+        const messageDay = message.created_at.split(' ')[0];
+        if (messageDay !== day) {
+          const label = document.createElement('p');
+          label.className = 'chat-day';
+          label.textContent = messageDay;
+          fragment.append(label);
+          day = messageDay;
+        }
         fragment.append(messageElement(message));
         after = id;
       }
